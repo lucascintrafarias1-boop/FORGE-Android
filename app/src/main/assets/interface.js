@@ -67,7 +67,7 @@ function home() {
 function modelPicker() {
   const active = activeModel();
   const choices = modelosTreino.concat(state.customPlan ? [{id:'custom',nome:'Minha ficha salva',descricao:'Restaure sua última ficha personalizada.',plan:state.customPlan}] : []);
-  return '<details class="panel"><summary>Modelos de treino · '+esc(active ? active.nome : 'Personalizado')+'</summary><p>Fichas de academia. Escolha apenas um modelo por vez. As três fichas são alternativas ao treino atual, não sessões adicionais.</p>'+choices.map(m=>'<div class="logline"><h3>'+esc(m.nome)+'</h3><p>'+esc(m.descricao)+'</p><small>'+m.plan.map(p=>esc(p[0])+' · '+(p.length-1)+' exercícios').join(' / ')+'</small><div style="margin-top:8px"><button class="secondary" data-model="'+m.id+'" '+(same(state.plan,m.plan)?'disabled':'')+'>'+ (same(state.plan,m.plan)?'Modelo ativo':'Usar modelo')+'</button></div></div>').join('')+'<p><small>Referências: PureGym, Tua Saúde e ACE (organização dos movimentos); AAP e AOSSM (técnica, supervisão e recuperação). Modelos adaptáveis, não prescrição individual.</small></p></details>';
+  return '<details class="panel"><summary>Modelos de treino · '+esc(active ? active.nome : 'Personalizado')+'</summary><p>Fichas de academia. Escolha apenas um modelo por vez. PPL completo é o modelo inicial. Outros modelos substituem o atual, não são sessões adicionais.</p>'+choices.map(m=>'<div class="logline"><h3>'+esc(m.nome)+'</h3><p>'+esc(m.descricao)+'</p><small>'+m.plan.map(p=>esc(p[0])+' · '+(p.length-1)+' exercícios').join(' / ')+'</small><div style="margin-top:8px"><button class="secondary" data-model="'+m.id+'" '+(same(state.plan,m.plan)?'disabled':'')+'>'+ (same(state.plan,m.plan)?'Modelo ativo':'Usar modelo')+'</button></div></div>').join('')+'<p><small>Referências: PureGym, Tua Saúde e ACE (organização dos movimentos); AAP e AOSSM (técnica, supervisão e recuperação). Modelos adaptáveis, não prescrição individual.</small></p></details>';
 }
 function workout() {
   const p = state.plan[day], d = state.draft[day] || {};
@@ -164,8 +164,8 @@ function routinePage() {
 }
 function settings() {
   return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+link('Montador','Abrir montador de fichas','plus')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
-    button('Salvar fichas','savePlan','primary','check')+' '+button('Usar ficha de corpo inteiro','resetPlan')+
-    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 8.1</small>';
+    button('Salvar fichas','savePlan','primary','check')+' '+button('Restaurar PPL completo','resetPlan')+
+    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 8.2</small>';
 }
 function render() {
   $('settings').innerHTML = icon('settings');
@@ -306,7 +306,7 @@ document.addEventListener('click', event=>{
     case 'cancelMeal': editMeal=-1; render(); break;
     case 'useIdea': $('meal-note').value=[$('meal-note').value.trim(),ideias[mealType][0]].filter(Boolean).join(' · ').slice(0,1000); $('meal-note').focus(); break;
     case 'backup': backup(); break;
-    case 'resetPlan': if (confirm('Usar as três fichas de corpo inteiro desta versão?')) { const previousCustom=state.customPlan; if (!activeModel()) state.customPlan=copy(state.plan); if (!changePlan(copy(fichas))) state.customPlan=previousCustom; } break;
+    case 'resetPlan': if (confirm('Restaurar o PPL completo padrão?')) { const previousCustom=state.customPlan; if (!activeModel()) state.customPlan=copy(state.plan); if (!changePlan(copy(pplPadrao))) state.customPlan=previousCustom; } break;
     case 'savePlan': {
       const plan=state.plan.map((p,i)=>[p[0],...$('plan-'+i).value.split('\n').map(x=>x.trim()).filter(Boolean)]);
       if (plan.some(p=>p.length<2)) toast('Inclua pelo menos um exercício em cada ficha.'); else changePlan(plan); break;
