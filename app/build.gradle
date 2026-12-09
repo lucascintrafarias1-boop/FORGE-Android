@@ -1,2 +1,14 @@
 plugins { id 'com.android.application' }
-android { namespace 'br.com.forge.training'; compileSdk 35; defaultConfig { applicationId 'br.com.forge.training'; minSdk 23; targetSdk 35; versionCode 6; versionName '6.0' } }
+
+android {
+    namespace 'br.com.forge.training'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'br.com.forge.training'
+        minSdk 23
+        targetSdk 35
+        versionCode 7
+        versionName '7.0'
+    }
+}

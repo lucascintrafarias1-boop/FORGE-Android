@@ -1,0 +1,54 @@
+// O nome do movimento também identifica registros das versões anteriores.
+const movimentos = Object.create(null);
+function movimento(nome, grupos, dica, unidade = 'rep.', porLado = false) {
+  movimentos[nome] = { grupos: grupos.split(' · '), dica, unidade, porLado };
+}
+movimento('Agachamento ao banco', 'Quadríceps · Glúteos · Adutores', 'Com os pés firmes, leve o quadril para trás até tocar de leve o banco. Levante mantendo os joelhos alinhados aos pés.');
+movimento('Supino máquina', 'Peito · Tríceps · Ombros', 'Regule o assento para as alças ficarem à altura do peito. Apoie os pés e controle a volta.');
+movimento('Remada sentada', 'Costas · Trapézio · Bíceps · Antebraços', 'Sente com o tronco estável. Traga os cotovelos para trás sem elevar os ombros e volte devagar.');
+movimento('Mesa flexora', 'Posteriores de coxa', 'Alinhe o joelho ao eixo da máquina. Dobre os joelhos sem levantar o quadril do apoio.');
+movimento('Panturrilha em pé máquina', 'Panturrilhas', 'Segure o apoio, eleve os calcanhares e desça lentamente, sem dar impulso.');
+movimento('Dead bug', 'Abdômen · Estabilizadores do tronco', 'Deite de costas. Estenda braço e perna opostos só até onde o tronco fique estável e alterne os lados.', 'rep.', true);
+movimento('Elevação pélvica', 'Glúteos · Posteriores de coxa', 'Deite com os pés apoiados e eleve o quadril sem arquear as costas. Desça com controle.');
+movimento('Puxada frontal', 'Costas · Bíceps · Antebraços', 'Apoie as coxas, mantenha o peito aberto e traga a barra à frente em direção à parte alta do peito.');
+movimento('Flexão inclinada', 'Peito · Tríceps · Ombros', 'Apoie as mãos numa superfície firme e elevada. Mantenha o corpo alinhado ao aproximar o peito do apoio.');
+movimento('Subida no degrau', 'Quadríceps · Glúteos · Abdutores', 'Use um degrau baixo e firme. Apoie o pé inteiro e controle a descida com um apoio próximo.', 'rep.', true);
+movimento('Elevação lateral', 'Ombros', 'Com os cotovelos levemente dobrados, afaste os braços até uma altura confortável, sem embalar.');
+movimento('Prancha lateral com joelhos apoiados', 'Oblíquos · Abdutores · Estabilizadores do tronco', 'Apoie o antebraço sob o ombro e os joelhos no chão. Eleve o quadril e respire normalmente.', 's', true);
+movimento('Leg press', 'Quadríceps · Glúteos · Adutores', 'Apoie costas e pés por inteiro. Dobre e estenda os joelhos com controle, sem tirar o quadril do encosto.');
+movimento('Remada unilateral máquina', 'Costas · Trapézio · Bíceps', 'Com o tronco apoiado, leve um cotovelo para trás sem girar a cintura. Alterne os lados.', 'rep.', true);
+movimento('Desenvolvimento máquina', 'Ombros · Tríceps', 'Ajuste a altura das alças com o instrutor. Mantenha as costas apoiadas e empurre com controle.');
+movimento('Rosca martelo', 'Bíceps · Antebraços', 'Mantenha os punhos neutros e dobre os cotovelos sem balançar o corpo.');
+movimento('Panturrilha sentada', 'Panturrilhas', 'Com a parte da frente dos pés apoiada, levante e baixe os calcanhares de forma controlada.');
+movimento('Bird dog', 'Lombar · Abdômen · Glúteos', 'Em quatro apoios, estenda braço e perna opostos sem rodar o quadril. Volte e troque de lado.', 'rep.', true);
+movimento('Crucifixo inverso máquina', 'Ombros posteriores · Trapézio · Costas', 'Apoie o peito no encosto e abra os braços sem elevar os ombros.');
+movimento('Cadeira extensora', 'Quadríceps', 'Alinhe o joelho ao eixo da máquina e estenda as pernas de maneira controlada.');
+movimento('Tríceps na polia', 'Tríceps', 'Mantenha os cotovelos ao lado do corpo e estenda os braços sem inclinar o tronco.');
+movimento('Prancha', 'Abdômen · Estabilizadores do tronco', 'Apoie os antebraços sob os ombros. Mantenha o tronco alinhado e respire normalmente.', 's');
+movimento('Crucifixo máquina', 'Peito', 'Mantenha o tronco apoiado e aproxime os braços, controlando a abertura.');
+movimento('Rosca direta com halteres', 'Bíceps · Antebraços', 'Mantenha os cotovelos ao lado do corpo ao dobrar os braços. Desça sem impulso.');
+movimento('Supino inclinado máquina', 'Peito · Ombros · Tríceps', 'Ajuste o banco para alcançar as alças sem elevar os ombros. Mantenha os pés apoiados.');
+movimento('Tríceps corda', 'Tríceps', 'Estenda os cotovelos mantendo os braços próximos ao tronco. Controle o retorno.');
+movimento('Puxada neutra', 'Costas · Bíceps', 'Mantenha os punhos alinhados e aproxime os cotovelos do corpo sem balançar.');
+movimento('Cadeira flexora', 'Posteriores de coxa', 'Ajuste o encosto e o rolo. Flexione os joelhos sem tirar o quadril do banco.');
+movimento('Abdução de quadril deitado', 'Abdutores · Glúteos', 'Deite de lado com o quadril alinhado e eleve a perna de cima sem girar o tronco.', 'rep.', true);
+
+const fichas = [
+  ['A', 'Agachamento ao banco', 'Supino máquina', 'Remada sentada', 'Mesa flexora', 'Panturrilha em pé máquina', 'Dead bug'],
+  ['B', 'Elevação pélvica', 'Puxada frontal', 'Flexão inclinada', 'Subida no degrau', 'Elevação lateral', 'Prancha lateral com joelhos apoiados'],
+  ['C', 'Leg press', 'Remada unilateral máquina', 'Desenvolvimento máquina', 'Crucifixo inverso máquina', 'Rosca martelo', 'Panturrilha sentada', 'Bird dog']
+];
+const nomesFichas = ['Força e controle', 'Apoio e estabilidade', 'Força e equilíbrio'];
+const anteriores = [
+  [['A','Supino máquina','Crucifixo máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia'],['B','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca direta com halteres','Rosca martelo'],['C','Leg press','Cadeira extensora','Mesa flexora','Elevação pélvica','Panturrilha sentada']],
+  [['A','Supino máquina','Puxada frontal','Remada sentada','Desenvolvimento máquina','Rosca direta com halteres','Tríceps na polia'],['B','Leg press','Cadeira extensora','Mesa flexora','Elevação pélvica','Panturrilha sentada','Prancha']]
+];
+const habitos = ['Reservar tempo para dormir', 'Fazer refeições regulares', 'Ter água por perto', 'Reservar tempo para descansar', 'Perceber como o corpo se sente'];
+const refeicoes = ['Café da manhã', 'Almoço', 'Lanche', 'Jantar', 'Outra refeição'];
+const ideias = [
+  ['Cuscuz com ovo e mamão', 'Troque o cuscuz por pão ou tapioca e use a fruta da estação.'],
+  ['Arroz, feijão, abóbora e frango', 'Lentilha pode entrar no lugar do feijão. Ovo ou tofu são opções para variar o frango.'],
+  ['Iogurte com banana e aveia', 'Outra ideia para levar é um sanduíche com queijo ou pasta de grão-de-bico e uma fruta.'],
+  ['Mandioca, lentilha, ovo e couve', 'Use os legumes disponíveis ou aproveite as preparações do almoço.'],
+  ['Pão com pasta de feijão e tomate', 'Combine preparações que você goste conforme a fome e os costumes de casa.']
+];

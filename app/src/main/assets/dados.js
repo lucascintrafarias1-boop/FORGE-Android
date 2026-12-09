@@ -1,0 +1,76 @@
+const STORE = 'ryota-v7';
+const copy = value => JSON.parse(JSON.stringify(value));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const textValue = value => typeof value === 'string' ? value : '';
+function localDate(d = new Date()) {
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+}
+function dateOK(key) {
+  return typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && localDate(new Date(key + 'T12:00:00')) === key;
+}
+function fresh() {
+  return { version:7, name:'', notes:'', plan:copy(fichas), logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
+}
+function normalize(raw, legacy) {
+  if (!object(raw) || !Array.isArray(raw.plan) || !raw.plan.length ||
+      !raw.plan.every(p => Array.isArray(p) && p.length > 1 && p.every(x => typeof x === 'string' && x.trim())) ||
+      !Array.isArray(raw.logs) || !raw.logs.every(l => object(l) && Array.isArray(l.items) &&
+        l.items.every(x => object(x) && typeof x.name === 'string'))) throw Error('Estrutura inválida');
+  const s = fresh();
+  s.plan = copy(raw.plan);
+  s.logs = copy(raw.logs);
+  s.name = textValue(raw.name);
+  s.notes = textValue(raw.notes);
+  s.draft = object(raw.draft) ? copy(raw.draft) : {};
+  for (const [i, draft] of Object.entries(s.draft)) {
+    if (!/^\d+$/.test(i) || !s.plan[i] || !object(draft)) throw Error('Rascunho inválido');
+    for (const [k, entry] of Object.entries(draft)) {
+      if (k === 'date') { if (entry !== '' && !dateOK(entry)) throw Error('Data inválida'); }
+      else if (!/^\d+$/.test(k) || !object(entry)) throw Error('Série inválida');
+    }
+  }
+  s.routine = object(raw.routine) ? copy(raw.routine) : {};
+  for (const [key, checks] of Object.entries(s.routine)) {
+    if (!dateOK(key) || !(object(checks) || Array.isArray(checks))) throw Error('Rotina inválida');
+  }
+  s.meals = object(raw.meals) ? copy(raw.meals) : {};
+  for (const day of Object.keys(s.meals)) {
+    if (!dateOK(day) || !Array.isArray(s.meals[day]) || !s.meals[day].every(m => object(m) &&
+        Number.isInteger(m.type) && refeicoes[m.type] && typeof m.note === 'string')) throw Error('Refeição inválida');
+  }
+  s.timerEnd = Number.isFinite(raw.timerEnd) ? raw.timerEnd : 0;
+  if (legacy && anteriores.some(plan => same(plan,s.plan)) && !Object.keys(s.draft).length) s.plan = copy(fichas);
+  return s;
+}
+let recovery = false;
+function loadState() {
+  for (const key of [STORE,'forge-v5','forge-v4','forge-v1']) {
+    try {
+      const value = localStorage.getItem(key);
+      if (!value) continue;
+      const data = JSON.parse(value);
+      if (key === 'forge-v4' || key === 'forge-v1') {
+        if (!Array.isArray(data.plan)) data.plan = copy(fichas);
+        if (!Array.isArray(data.logs)) data.logs = [];
+      }
+      return normalize(data, key !== STORE);
+    } catch (e) { recovery = true; }
+  }
+  return fresh();
+}
+let state = loadState();
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); return true; }
+  catch (e) { alert('Armazenamento indisponível. Exporte seu backup nos Ajustes antes de fechar o app.'); return false; }
+}
+function planName(i) {
+  return fichas[i] && same(state.plan[i],fichas[i]) ? nomesFichas[i] : 'Ficha personalizada';
+}
+function nextPlan() {
+  const paused = state.plan.findIndex((p,i) => state.draft[i] && Object.keys(state.draft[i]).length);
+  if (paused >= 0) return paused;
+  const latest = state.logs.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
+  const i = latest ? state.plan.findIndex(p => p[0] === latest.day) : -1;
+  return (i + 1) % state.plan.length;
+}

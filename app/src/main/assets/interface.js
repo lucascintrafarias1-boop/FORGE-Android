@@ -1,0 +1,260 @@
+const $ = id => document.getElementById(id);
+const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch =>
+  ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[ch]);
+const paths = {
+  home:'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+  train:'M2 10v4m3-8v12m3-10v8m0-4h8m0-4v8m3-10v12m3-8v4',
+  food:'M5 3v6a3 3 0 0 0 6 0V3M8 3v18m11 0V3c-3 2-4 6-4 10h4',
+  history:'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2',
+  settings:'M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6m5 4v6',
+  arrow:'M4 12h15m-6-6 6 6-6 6', up:'M6 18 18 6M6 6h12v12',
+  book:'M3 5c4-1 7-1 9 1 2-2 5-2 9-1v14c-4-1-7-1-9 1-2-2-5-2-9-1zM12 6v14',
+  check:'m5 12 4 4L19 6', clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v6l4 2',
+  routine:'M9 7h11M9 17h11M3 7l1 1 2-3M3 17l1 1 2-3', search:'M16 16l5 5m-3-11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
+  back:'m14 5-7 7 7 7', plus:'M12 4v16M4 12h16', close:'m6 6 12 12M18 6 6 18',
+  leaf:'M3 20c3-7 6-8 13-13M5 17C0 7 12 3 21 3c0 10-5 17-14 14', edit:'m4 15 11-11 5 5L9 20l-6 1z',
+  calendar:'M4 7h16v14H4zM4 10h16M8 3v5m8-5v5'
+};
+const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
+const tabs = {'Início':'home','Treino':'train','Nutrição':'food','Histórico':'history'};
+let page = 'Início', day = nextPlan(), foodDate = localDate(), mealType = 0, editMeal = -1;
+let search = '', group = '', toastHandle, previous = 'Início', lastDate = localDate();
+function info(name) { return movimentos[name] || {grupos:['Personalizado'], dica:'Combine a execução e as séries com seu instrutor.', unidade:'rep.', porLado:false}; }
+function dateLabel(key, options) {
+  return dateOK(key) ? new Date(key+'T12:00:00').toLocaleDateString('pt-BR',options || {day:'2-digit',month:'short'}) : 'Data não informada';
+}
+function toast(message) {
+  $('status').textContent = message;
+  clearTimeout(toastHandle);
+  toastHandle = setTimeout(() => { $('status').textContent = ''; },3200);
+}
+const button = (label, act, cls = 'secondary', glyph = '') => '<button type="button" class="'+cls+'" data-act="'+act+'">'+(glyph?icon(glyph):'')+label+'</button>';
+const link = (target,label,glyph) => '<button class="linkrow" data-go="'+target+'"><span class="tileicon">'+icon(glyph)+'</span><span>'+label+'</span>'+icon('arrow')+'</button>';
+const section = (title, extra = '') => '<div class="section-title"><h2>'+title+'</h2>'+extra+'</div>';
+const heading = (title,sub = '') => '<div class="heading"><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+function go(target) {
+  if (page === target) return;
+  previous = page; page = target;
+  if (target === 'Nutrição') { foodDate = localDate(); editMeal = -1; }
+  render(); window.scrollTo(0,0); $('view').focus({preventScroll:true});
+}
+function back() {
+  if (page === 'Início') return false;
+  const target = ['Ajustes','Biblioteca','Rotina'].includes(page) && tabs[previous] ? previous : 'Início';
+  go(target); return true;
+}
+window.ryotaBack = back;
+function home() {
+  const i = nextPlan(), p = state.plan[i], draft = state.draft[i], monday = new Date();
+  monday.setDate(monday.getDate() - (monday.getDay()+6)%7);
+  const dates = Array.from({length:7},(_,n) => { const d = new Date(monday); d.setDate(d.getDate()+n); return localDate(d); });
+  const total = state.logs.filter(l => dates.includes(l.date)).length;
+  const weekdays = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  const week = dates.map((key,n) => {
+    const count = state.logs.filter(l => l.date === key).length, isToday = key === localDate();
+    return '<div class="week-day'+(isToday?' today':'')+(count?' trained':'')+'" aria-label="'+weekdays[n]+', '+key.slice(8)+(isToday?', hoje':'')+', '+count+' sessões"><span>'+weekdays[n]+'</span><b>'+key.slice(8)+'</b><i>'+(count?icon('check'):'')+'</i></div>';
+  }).join('');
+  return '<div class="dateline">'+dateLabel(localDate(),{weekday:'long',day:'numeric',month:'long'})+'</div>'+heading(state.name?'Olá, '+esc(state.name)+'.':'Seu painel')+
+    '<article class="hero"><div class="hero-body"><span class="hero-label">'+(draft?'Em andamento':'Próxima sessão')+' <i></i> Ficha '+esc(p[0])+'</span><h2>'+esc(planName(i))+'</h2><p>'+p.slice(1).length+' exercícios <span>·</span> '+(same(p,fichas[i])?'Corpo inteiro':'Seu treino')+'</p>'+
+    button(draft?'Continuar treino':'Abrir treino','next','primary','arrow')+'</div></article>'+
+    section('Sua semana','<span class="meta">'+dateLabel(dates[0])+' – '+dateLabel(dates[6])+'</span>')+
+    '<article class="week-card"><div class="week">'+week+'</div><div class="week-foot"><span class="dot"></span>'+total+' '+(total===1?'sessão registrada':'sessões registradas')+'</div></article>'+
+    section('Acesso rápido')+'<div class="quick-grid">'+link('Biblioteca','Exercícios','book')+link('Rotina','Rotina','routine')+'</div>';
+}
+function workout() {
+  const p = state.plan[day], d = state.draft[day] || {};
+  const names = p.slice(1), done = names.filter((_,i) => d[i] && d[i].done).length;
+  const unique = Array.from(new Set([].concat(...names.map(n=>info(n).grupos))));
+  const selector = state.plan.map((x,i) => '<button data-day="'+i+'" aria-pressed="'+(day===i)+'">Ficha '+esc(x[0])+'</button>').join('');
+  const exercises = names.map((name,i) => {
+    const a = d[i] || {}, m = info(name);
+    let last;
+    for (const log of state.logs) { last = log.items.find(v => v.name === name && (v.kg || v.r || v.b)); if (last) break; }
+    const metric = m.unidade + (m.porLado?' por lado':'');
+    const fields = ['kg','r','b'].map((k,j) => '<label>'+['Carga (kg)','Série 1 ('+metric+')','Série 2 ('+metric+')'][j]+'<input type="number" inputmode="'+(j?'numeric':'decimal')+'" min="0" step="'+(j?'1':'any')+'" data-item="'+i+'" data-key="'+k+'" value="'+esc(a[k])+'" placeholder="–"></label>').join('');
+    return '<article class="exercise"><div class="exercise-top"><b class="index">'+String(i+1).padStart(2,'0')+'</b><div><div class="eyebrow">'+esc(m.grupos[0])+'</div><h3>'+esc(name)+'</h3></div><label class="done"><input type="checkbox" data-item="'+i+'" data-key="done" '+(a.done?'checked':'')+' aria-label="Concluir '+esc(name)+'"><span>'+icon('check')+'</span></label></div>'+
+      '<details><summary>Execução e músculos</summary><p>'+esc(m.dica)+'</p><small>'+esc(m.grupos.join(' · '))+'</small></details>'+
+      (last?'<small class="last">Último registro · '+[last.kg?esc(last.kg)+' kg':'',last.r?esc(last.r)+' '+metric:'',last.b?esc(last.b)+' '+metric:''].filter(Boolean).join(' / ')+'</small>':'')+
+      '<div class="metrics">'+fields+'</div><details'+(a.note?' open':'')+'><summary>Observação</summary><input data-item="'+i+'" data-key="note" aria-label="Observação de '+esc(name)+'" value="'+esc(a.note)+'"></details></article>';
+  }).join('');
+  return heading('Ficha de treino')+'<div class="segments">'+selector+'</div>'+
+    '<article class="panel accent"><div class="eyebrow">Ficha '+esc(p[0])+'</div><h2>'+esc(planName(day))+'</h2><p>'+esc(unique.join(' · '))+'</p><details><summary>Como usar a ficha</summary><p>Alterne as fichas com pelo menos um dia de descanso entre sessões de corpo inteiro. Comece com 5 a 10 minutos de movimento leve. Aprenda a técnica com um instrutor.</p><p>Como referência inicial, use 1 ou 2 séries de 8 a 12 repetições confortáveis. Para isometrias, registre o tempo confortável em segundos. Pare se o movimento causar dor.</p></details></article>'+
+    '<div class="session-meta"><label>Data da sessão<input type="date" id="session-date" max="'+localDate()+'" value="'+esc(d.date || localDate())+'"></label><div><span>Descanso</span><div class="rest-choices">'+[60,90,120].map(n=>'<button data-rest="'+n+'">'+n+' s</button>').join('')+'</div></div></div>'+
+    section('Exercícios','<span class="meta" id="count">'+done+' de '+names.length+' concluídos</span>')+exercises+
+    button('Salvar sessão','record','primary wide','check')+link('Biblioteca','Consultar biblioteca','book');
+}
+function catalog() {
+  const groups = Array.from(new Set([].concat(...Object.values(movimentos).map(x=>x.grupos)))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  return heading('Exercícios','Consulte a execução e os músculos envolvidos em cada movimento.')+
+    '<div class="searchbox">'+icon('search')+'<input id="search" aria-label="Buscar movimento" placeholder="Buscar exercício ou músculo" value="'+esc(search)+'"></div><label class="filter">Grupo muscular<select id="group"><option value="">Todos os grupos</option>'+groups.map(g=>'<option'+(group===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="results"></div>';
+}
+function listResults() {
+  const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const matches = Object.entries(movimentos).filter(([n,m]) => (!group || m.grupos.includes(group)) && fold(n+' '+m.grupos.join(' ')).includes(fold(search)));
+  $('results').innerHTML = '<small>'+matches.length+' movimentos</small>'+matches.map(([n,m])=>'<details class="panel"><summary>'+esc(n)+'</summary><p>'+esc(m.dica)+'</p><small>'+esc(m.grupos.join(' · '))+'</small></details>').join('')+(matches.length?'':'<p>Tente outro termo ou grupo muscular.</p>');
+}
+function food() {
+  const meals = state.meals[foodDate] || [], m = meals[editMeal];
+  return heading('Nutrição','Ideias de refeições e um diário para a sua rotina.')+
+    '<article class="panel food-intro"><div class="tileicon">'+icon('leaf')+'</div><div><h2>À sua mesa</h2><p>Arroz e feijão, frutas, legumes e preparações de casa podem compor o dia. Varie conforme sua fome, seus gostos e o que estiver disponível.</p></div></article>'+
+    section('Diário alimentar')+'<label>Data do diário<input id="food-date" type="date" max="'+localDate()+'" value="'+foodDate+'"></label>'+
+    '<article class="panel"><form id="meal-form"><h3>'+(m?'Editar refeição':'Registrar refeição')+'</h3><label>Refeição<select id="meal-type">'+refeicoes.map((r,i)=>'<option value="'+i+'"'+(mealType===i?' selected':'')+'>'+r+'</option>').join('')+'</select></label><div class="idea" id="idea"></div><label>O que você comeu?<textarea id="meal-note" required maxlength="1000" placeholder="Ex.: pão com ovo e uma banana">'+esc(m && m.note)+'</textarea></label><button class="primary" type="submit">'+icon('check')+(m?'Salvar alteração':'Registrar refeição')+'</button>'+(m?button('Cancelar','cancelMeal','textbutton'):'')+'</form></article>'+
+    (meals.length?section('Registros do dia')+meals.map((x,i)=>'<article class="panel"><div class="row-title"><h3>'+esc(refeicoes[x.type])+'</h3><div><button class="icon-button" data-edit="'+i+'" aria-label="Editar refeição">'+icon('edit')+'</button><button class="icon-button" data-remove="'+i+'" aria-label="Excluir refeição">'+icon('close')+'</button></div></div><p class="user-note">'+esc(x.note)+'</p></article>').join(''):'<p class="muted">Ainda não há refeições registradas nesta data.</p>')+
+    section('Em torno do treino')+'<details class="panel"><summary>Antes e depois</summary><p>Antes, escolha algo que você já tolera bem, como uma fruta ou um sanduíche. Depois, a próxima refeição habitual pode incluir arroz, feijão, legumes e ovo, por exemplo.</p></details><details class="panel"><summary>Água e rotina</summary><p>Deixe água ao alcance e faça pausas para beber, especialmente no calor. As ideias do diário podem ser adaptadas a preferências, alergias e orientações individuais.</p></details><details class="panel"><summary>Sobre o conteúdo</summary><p>Referência de alimentação: Ministério da Saúde, Guia Alimentar para a População Brasileira e fascículo sobre a adolescência. As receitas são sugestões para variar o dia.</p></details>';
+}
+function drawIdea() {
+  const idea = ideias[mealType];
+  $('idea').innerHTML = '<div class="eyebrow">Ideia de refeição</div><b>'+idea[0]+'</b><p>'+idea[1]+'</p>'+button('Usar esta ideia','useIdea','textbutton','plus');
+}
+function historyPage() {
+  const logs = state.logs.map((log,i)=>({log,i})).sort((a,b)=>String(b.log.date).localeCompare(String(a.log.date)));
+  return heading('Histórico',logs.length+' '+(logs.length===1?'sessão registrada':'sessões registradas'))+(logs.length?logs.map(({log,i})=>'<details class="panel history"><summary><span class="tileicon">'+icon('train')+'</span><span><b>Ficha '+esc(log.day)+'</b><small>'+dateLabel(log.date,{day:'numeric',month:'long',year:'numeric'})+' · '+log.items.length+' exercícios</small></span></summary>'+log.items.map(x=>'<div class="logline"><h4>'+esc(x.name)+'</h4><small>'+[x.kg!==''&&x.kg!=null?esc(x.kg)+' kg':'',...['r','b'].filter(k=>x[k]!==''&&x[k]!=null).map(k=>esc(x[k])+' '+(x.unit==='s'||info(x.name).unidade==='s'?'s':'rep.')+(info(x.name).porLado?' por lado':''))].filter(Boolean).join(' · ')+'</small>'+(x.note?'<p class="user-note">'+esc(x.note)+'</p>':'')+'</div>').join('')+'<button class="textbutton danger" data-delete="'+i+'">Excluir sessão</button></details>').join(''):'<article class="panel empty"><span class="tileicon">'+icon('history')+'</span><h2>Seu primeiro registro</h2><p>Ao salvar uma sessão, os exercícios, séries e observações aparecem aqui.</p>'+button('Abrir treino','next','primary','arrow')+'</article>');
+}
+function routinePage() {
+  const checks = state.routine[localDate()] || {};
+  return heading('Rotina',dateLabel(localDate(),{weekday:'long',day:'numeric',month:'long'}))+'<article class="panel"><h2>Checklist de hoje</h2>'+habitos.map((h,i)=>'<label class="checkrow"><input type="checkbox" data-habit="'+i+'" '+(checks[i]?'checked':'')+'>'+h+'</label>').join('')+'</article><article class="panel"><label>Anotações pessoais<textarea id="notes" placeholder="O que você quer lembrar?">'+esc(state.notes)+'</textarea></label></article>';
+}
+function settings() {
+  return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
+    button('Salvar fichas','savePlan','primary','check')+' '+button('Usar ficha de corpo inteiro','resetPlan')+
+    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.0</small>';
+}
+function render() {
+  $('settings').innerHTML = icon('settings');
+  $('nav').innerHTML = Object.entries(tabs).map(([n,g])=>'<button data-go="'+n+'" '+(page===n?'aria-current="page"':'')+'>'+icon(g)+'<span>'+n+'</span></button>').join('');
+  const pages = {'Início':home,'Treino':workout,'Biblioteca':catalog,'Nutrição':food,'Histórico':historyPage,'Rotina':routinePage,'Ajustes':settings};
+  $('view').innerHTML = (!tabs[page]?button('Voltar','back','textbutton','back'):'')+pages[page]();
+  if (page==='Biblioteca') listResults();
+  if (page==='Nutrição') drawIdea();
+}
+function record() {
+  const d = state.draft[day] || {}, p = state.plan[day], date = $('session-date').value;
+  if (!dateOK(date) || date > localDate()) { toast('Escolha uma data válida até hoje.'); return; }
+  if ($('view').querySelector('input[type=number]:invalid')) { $('view').querySelector('input:invalid').reportValidity(); return; }
+  const items = [];
+  for (let i=0; i<p.length-1; i++) {
+    const v = d[i] || {};
+    if (!(v.done || v.r || v.b || v.kg || textValue(v.note).trim())) continue;
+    if (['kg','r','b'].some(k=>v[k]!==undefined && v[k]!=='' && (!Number.isFinite(Number(v[k])) || Number(v[k])<0 || (k!=='kg' && !Number.isInteger(Number(v[k])))))) {
+      toast('Confira as cargas e as repetições.'); return;
+    }
+    items.push({...v,name:p[i+1],unit:info(p[i+1]).unidade});
+  }
+  if (!items.length) { toast('Marque um exercício ou preencha uma série para salvar.'); return; }
+  state.logs.unshift({date,day:p[0],items}); delete state.draft[day]; state.timerEnd = 0;
+  if (save()) { tick(); go('Histórico'); toast('Sessão salva.'); }
+}
+function changePlan(plan) {
+  if (same(plan,state.plan)) { toast('As fichas já estão atualizadas.'); return; }
+  const draft = {};
+  // Reassocie séries pelo movimento mesmo quando o usuário reordenar a ficha.
+  plan.forEach((p,dayIndex)=>{
+    const old = state.draft[dayIndex], before = state.plan[dayIndex];
+    if (!old || !before) return;
+    const match = {};
+    const used = new Set();
+    p.slice(1).forEach((name,i)=>{
+      const from = before.slice(1).findIndex((n,index)=>n===name && !used.has(index));
+      if (from>=0) { used.add(from); if (old[from]) match[i] = old[from]; }
+    });
+    if (Object.keys(match).length || (old.date && same(before,p))) { if (old.date) match.date=old.date; draft[dayIndex]=match; }
+  });
+  if (Object.keys(state.draft).length && !confirm('Aplicar a mudança? Os rascunhos dos exercícios removidos serão descartados.')) return;
+  state.plan=plan; state.draft=draft; day=nextPlan(); save(); render(); toast('Fichas atualizadas.');
+}
+function backup() {
+  const json=JSON.stringify(state);
+  if (window.ForgeAndroid && window.ForgeAndroid.exportBackup) window.ForgeAndroid.exportBackup(json);
+  else {
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json'})), a=document.createElement('a');
+    a.href=url; a.download='ryota-workout-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+}
+function restore(file) {
+  if (!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try {
+      const raw=JSON.parse(reader.result);
+      if (raw.version!=null && raw.version>7) throw Error();
+      const imported=normalize(raw,raw.version!==7);
+      if (!confirm('Substituir os dados deste aparelho pelos dados do backup?')) return;
+      state=imported; day=nextPlan(); editMeal=-1; if (save()) { render(); tick(); toast('Backup importado.'); }
+    } catch(e) { toast('Arquivo inválido ou versão de backup incompatível.'); }
+  };
+  reader.onerror=()=>toast('Não foi possível ler o arquivo.'); reader.readAsText(file);
+}
+function tick() {
+  const banner=$('timer'), remaining=Math.ceil((state.timerEnd-Date.now())/1000);
+  banner.hidden=!(remaining>0);
+  if (remaining>0) {
+    if (!banner.firstChild) banner.innerHTML='<div>'+icon('clock')+'<span>Descanso <b id="timeleft"></b></span>'+button('Encerrar','stopTimer','textbutton')+'</div>';
+    $('timeleft').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+  } else if (state.timerEnd) { state.timerEnd=0; save(); toast('Descanso concluído.'); }
+  if (lastDate!==localDate()) {
+    const old=lastDate; lastDate=localDate();
+    if (page==='Início'||page==='Rotina') render();
+    if (page==='Treino') { $('session-date').max=lastDate; if (!(state.draft[day]||{}).date) $('session-date').value=lastDate; }
+    if (page==='Nutrição') { $('food-date').max=lastDate; if (foodDate===old && editMeal<0 && !$('meal-note').value) { foodDate=lastDate; render(); } }
+  }
+}
+document.addEventListener('click', event=>{
+  const el=event.target.closest('button'); if (!el) return;
+  const a=el.dataset;
+  if (a.go) { go(a.go); return; }
+  if (a.day!==undefined) { day=Number(a.day); render(); return; }
+  if (a.rest) { state.timerEnd=Date.now()+Number(a.rest)*1000; save(); tick(); return; }
+  if (a.delete!==undefined && confirm('Excluir esta sessão do histórico?')) { state.logs.splice(Number(a.delete),1); save(); render(); return; }
+  if (a.edit!==undefined) { editMeal=Number(a.edit); mealType=state.meals[foodDate][editMeal].type; render(); $('meal-note').focus(); return; }
+  if (a.remove!==undefined && confirm('Excluir esta refeição?')) {
+    state.meals[foodDate].splice(Number(a.remove),1); editMeal=-1; save(); render(); return;
+  }
+  switch (a.act) {
+    case 'back': back(); break;
+    case 'next': day=nextPlan(); go('Treino'); break;
+    case 'record': record(); break;
+    case 'stopTimer': state.timerEnd=0; save(); tick(); break;
+    case 'cancelMeal': editMeal=-1; render(); break;
+    case 'useIdea': $('meal-note').value=[$('meal-note').value.trim(),ideias[mealType][0]].filter(Boolean).join(' · ').slice(0,1000); $('meal-note').focus(); break;
+    case 'backup': backup(); break;
+    case 'resetPlan': if (confirm('Usar as três fichas de corpo inteiro desta versão?')) changePlan(copy(fichas)); break;
+    case 'savePlan': {
+      const plan=state.plan.map((p,i)=>[p[0],...$('plan-'+i).value.split('\n').map(x=>x.trim()).filter(Boolean)]);
+      if (plan.some(p=>p.length<2)) toast('Inclua pelo menos um exercício em cada ficha.'); else changePlan(plan); break;
+    }
+  }
+});
+function draftForDay() { return state.draft[day] || (state.draft[day]={}); }
+document.addEventListener('input', event=>{
+  const el=event.target, a=el.dataset;
+  if (a.item!==undefined && a.key!=='done') {
+    const d=draftForDay(); (d[a.item] || (d[a.item]={}))[a.key]=el.value; save();
+  } else if (el.id==='search') { search=el.value; listResults(); }
+  else if (el.id==='name' || el.id==='notes') { state[el.id]=el.value; save(); }
+});
+document.addEventListener('change', event=>{
+  const el=event.target, a=el.dataset;
+  if (a.key==='done') {
+    const d=draftForDay(); (d[a.item] || (d[a.item]={})).done=el.checked; save();
+    const boxes=document.querySelectorAll('[data-key="done"]');
+    $('count').textContent=Array.from(boxes).filter(x=>x.checked).length+' de '+boxes.length+' concluídos';
+  } else if (a.habit!==undefined) {
+    const key=localDate(); (state.routine[key] || (state.routine[key]={}))[a.habit]=el.checked; save();
+  } else if (el.id==='session-date') { draftForDay().date=el.value; save(); }
+  else if (el.id==='group') { group=el.value; listResults(); }
+  else if (el.id==='meal-type') { mealType=Number(el.value); drawIdea(); }
+  else if (el.id==='food-date') {
+    if (dateOK(el.value) && el.value<=localDate()) { foodDate=el.value; editMeal=-1; render(); }
+    else { el.value=foodDate; toast('Escolha uma data válida até hoje.'); }
+  } else if (el.id==='restore') { restore(el.files[0]); el.value=''; }
+});
+document.addEventListener('submit', event=>{
+  if (event.target.id!=='meal-form') return;
+  event.preventDefault();
+  const note=$('meal-note').value.trim(); if (!note) { $('meal-note').focus(); toast('Escreva uma refeição.'); return; }
+  const entries=state.meals[foodDate] || (state.meals[foodDate]=[]), meal={type:mealType,note};
+  if (editMeal>=0) entries[editMeal]=meal; else entries.push(meal);
+  editMeal=-1; save(); render(); toast('Refeição salva.');
+});
+render(); tick(); setInterval(tick,500);
+if (recovery) toast('Um registro local não pôde ser lido. Confira seus dados em Ajustes.');

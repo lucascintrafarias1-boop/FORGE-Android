@@ -1,0 +1,64 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import json
+import os
+import tempfile
+import shutil
+assets=Path(__file__).resolve().parents[1] / 'app/src/main/assets'
+with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
+    base=Path(scratch)
+    browser=pl.chromium.launch(executable_path=os.environ.get('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium'),headless=True,args=['--no-sandbox'])
+    ctx=browser.new_context(viewport={'width':393,'height':850},is_mobile=True,has_touch=True,device_scale_factor=1)
+    page=ctx.new_page()
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.on('dialog',lambda dialog:dialog.accept())
+    nav=lambda target:page.locator('nav').get_by_role('button',name=target,exact=True).click()
+    click=lambda act:page.locator('[data-act="'+act+'"]').click()
+    store=lambda:page.evaluate("JSON.parse(localStorage.getItem('ryota-v7'))")
+    page.goto((assets/'index.html').as_uri()); page.locator('.hero').wait_for()
+    assert page.locator('h1').inner_text()=='Seu painel'
+    click('next'); assert page.locator('.exercise').count()==6
+    page.locator('[data-item="0"][data-key="r"]').fill('9')
+    page.locator('[data-item="0"][data-key="kg"]').fill('3.5')
+    page.locator('[data-item="0"][data-key="done"]').check()
+    page.locator('[data-rest="60"]').click()
+    page.reload(); click('next'); assert page.locator('[data-item="0"][data-key="r"]').input_value()=='9'
+    assert page.locator('#timer').is_visible()
+    click('record'); assert page.locator('h1').inner_text()=='Histórico' and store()['logs'][0]['items'][0]['r']=='9'
+    nav('Início'); assert 'Ficha B' in page.locator('.hero-label').inner_text()
+    nav('Nutrição'); page.locator('#meal-type').select_option('1'); click('useIdea')
+    page.locator('#meal-form button[type=submit]').click()
+    page.locator('[data-edit="0"]').click(); page.locator('#meal-note').fill('Arroz, feijão e couve'); page.locator('#meal-form button[type=submit]').click()
+    page.reload(); nav('Nutrição'); assert page.get_by_text('Arroz, feijão e couve',exact=True).count()==1
+    page.locator('#food-date').fill('2025-02-20'); assert page.locator('[data-edit]').count()==0
+    page.locator('#meal-note').fill('Banana'); page.locator('#meal-form button[type=submit]').click()
+    page.locator('[data-remove="0"]').click(); assert page.locator('[data-edit]').count()==0
+    nav('Início'); page.locator('[data-go="Biblioteca"]').click()
+    page.locator('#search').fill('triceps'); assert int(page.locator('#results details').count())>0
+    page.locator('#search').fill('xyz'); assert page.get_by_text('Tente outro termo',exact=False).is_visible()
+    click('back'); page.locator('[data-go="Rotina"]').click(); page.locator('[data-habit="0"]').check(); page.locator('#notes').fill('Teste')
+    page.locator('#settings').click(); page.locator('#name').fill('Lucas')
+    with page.expect_download() as download:
+        click('backup')
+    f=Path(download.value.path()); data=json.loads(f.read_text());assert data['name']=='Lucas' and data['notes']=='Teste'
+    custom={**data,'plan':[['X','Personalizado 1','Prancha']], 'draft':{'0':{'0':{'r':'7'}}}}
+    (base/'backup-test.json').write_text(json.dumps(custom))
+    page.locator('#restore').set_input_files(str(base/'backup-test.json'));page.wait_for_function("state.plan[0][0]==='X'")
+    nav('Treino'); assert page.locator('[data-item="0"][data-key="r"]').input_value()=='7'
+    page.locator('#settings').click(); page.locator('summary').first.click(); page.locator('#plan-0').fill('Prancha\nPersonalizado 1'); click('savePlan')
+    assert store()['draft']['0']['1']['r']=='7'
+    page.evaluate("localStorage.clear(); localStorage.setItem('forge-v5',JSON.stringify({name:'Migração',plan:anteriores[0],logs:state.logs,routine:state.routine}))"); page.reload()
+    assert page.evaluate("same(state.plan,fichas) && state.logs.length===1 && state.name==='Migração'")
+    page.evaluate("localStorage.setItem('forge-v5',JSON.stringify({plan:anteriores[0],logs:[],draft:{0:{2:{r:'10'}}}}))");page.reload()
+    assert page.evaluate("same(state.plan,anteriores[0]) && state.draft[0][2].r==='10'")
+    page.evaluate("localStorage.setItem('forge-v5',JSON.stringify({plan:[['A','Meu exercício']],logs:[]}))");page.reload()
+    assert page.evaluate("state.plan[0][1]==='Meu exercício'")
+    page.evaluate("localStorage.clear()");page.reload()
+    for width in [320,393,768]:
+        page.set_viewport_size({'width':width,'height':800})
+        for t in ['Treino','Nutrição','Histórico','Início']:
+            nav(t); assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,t)
+    assert not errors,errors
+    print('Fluxos de treino, cronômetro, refeições, biblioteca, rotina, backup, fichas personalizadas, migração e 3 larguras OK.')
+    browser.close()
