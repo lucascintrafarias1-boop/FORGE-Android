@@ -43,7 +43,7 @@ function go(target) {
 }
 function back() {
   if (page === 'Início') return false;
-  const target = ['Ajustes','Biblioteca','Rotina','Montador','Guias'].includes(page) && tabs[previous] ? previous : 'Início';
+  const target = ['Ajustes','Biblioteca','Rotina','Montador','Guias','Atlas','Vídeos'].includes(page) && tabs[previous] ? previous : 'Início';
   go(target); return true;
 }
 window.ryotaBack = back;
@@ -62,7 +62,7 @@ function home() {
     button(draft?'Continuar treino':'Abrir treino','next','primary','arrow')+'</div></article>'+
     section('Sua semana','<span class="meta">'+dateLabel(dates[0])+' – '+dateLabel(dates[6])+'</span>')+
     '<article class="week-card"><div class="week">'+week+'</div><div class="week-foot"><span class="dot"></span>'+total+' '+(total===1?'sessão registrada':'sessões registradas')+'</div></article>'+
-    section('Acesso rápido')+'<div class="quick-grid">'+link('Biblioteca','Exercícios','book')+link('Rotina','Rotina','routine')+link('Guias','Guias e conhecimentos','book')+'</div>';
+    section('Acesso rápido')+'<div class="quick-grid">'+link('Biblioteca','Exercícios','book')+link('Rotina','Rotina','routine')+link('Guias','Guias e conhecimentos','book')+link('Atlas','Atlas visual','book')+link('Vídeos','Videoteca offline','book')+'</div>';
 }
 function modelPicker() {
   const active = activeModel();
@@ -100,7 +100,7 @@ function matchesMovimento(n,m,q,g) {
 }
 function catalog() {
  return heading('Exercícios','Biblioteca de academia · busca por movimento, grupo, porção muscular ou equipamento.')+
- link('Montador','Montar minha ficha','plus')+link('Guias','Guias de academia','book')+
+ link('Montador','Montar minha ficha','plus')+link('Guias','Guias de academia','book')+link('Atlas','Atlas visual','book')+link('Vídeos','Videoteca offline','book')+
  '<label class="checkrow"><input type="checkbox" id="exercise-favorites" '+(exerciseFavoritesOnly?'checked':'')+'>Mostrar favoritos</label><div class="searchbox">'+icon('search')+'<input id="search" aria-label="Buscar movimento" placeholder="Ex.: tríceps, sóleo, polia" value="'+esc(search)+'"></div><label class="filter">Grupo muscular<select id="group"><option value="">Todos os grupos</option>'+gruposBiblioteca().map(g=>'<option'+(group===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="results"></div>'+
  '<details class="panel"><summary>Atlas muscular completo</summary><p>Um exercício pode enfatizar uma região, mas nenhuma variação garante isolamento de uma cabeça muscular. Nem toda região precisa de um exercício separado.</p>'+Object.entries(atlas).map(([g,d])=>'<div class="logline"><h3>'+esc(g)+'</h3><p>'+esc(d)+'</p></div>').join('')+'</details>';
 }
@@ -165,17 +165,18 @@ function routinePage() {
 function settings() {
   return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+link('Montador','Abrir montador de fichas','plus')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
     button('Salvar fichas','savePlan','primary','check')+' '+button('Usar ficha de corpo inteiro','resetPlan')+
-    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.4</small>';
+    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 8.0</small>';
 }
 function render() {
   $('settings').innerHTML = icon('settings');
   $('nav').innerHTML = Object.entries(tabs).map(([n,g])=>'<button data-go="'+n+'" '+(page===n?'aria-current="page"':'')+'>'+icon(g)+'<span>'+n+'</span></button>').join('');
-  const pages = {'Início':home,'Treino':workout,'Biblioteca':catalog,'Montador':builder,'Guias':guidesPage,'Nutrição':food,'Histórico':historyPage,'Rotina':routinePage,'Ajustes':settings};
+  const pages = {'Início':home,'Treino':workout,'Biblioteca':catalog,'Montador':builder,'Guias':guidesPage,'Atlas':visualAtlas,'Vídeos':videoLibrary,'Nutrição':food,'Histórico':historyPage,'Rotina':routinePage,'Ajustes':settings};
   $('view').innerHTML = (!tabs[page]?button('Voltar','back','textbutton','back'):'')+pages[page]();
   if (page==='Biblioteca') listResults();
   if (page==='Nutrição') { drawIdea(); drawRecipes(); }
   if (page==='Montador') drawBuilder();
   if (page==='Guias') drawGuides();
+  if (page==='Vídeos') drawVideoLibrary();
 }
 function record() {
   const d = state.draft[day] || {}, p = state.plan[day], date = $('session-date').value;
@@ -274,6 +275,9 @@ document.addEventListener('click', event=>{
     else { save(); render(); }
     return;
   }
+  if(a.side){visualSide=a.side;visualGroup=regioesVisuais.find(x=>x[1]===visualSide)[0];render();return;}
+  if(a.region){visualGroup=a.region;render();return;}
+  if(a.atlasCatalog){group=a.atlasCatalog;search='';exerciseFavoritesOnly=false;go('Biblioteca');return;}
   if (a.go) { go(a.go); return; }
   if (a.day!==undefined) { day=Number(a.day); render(); return; }
   if (a.rest) { state.timerEnd=Date.now()+Number(a.rest)*1000; save(); tick(); return; }
@@ -316,6 +320,7 @@ document.addEventListener('input', event=>{
   } else if (el.id==='search') { search=el.value; listResults(); }
   else if(el.id==='recipe-query'){recipeQuery=el.value;drawRecipes();}
   else if(el.id==='guide-query'){guideQuery=el.value;drawGuides();}
+  else if(el.id==='video-search'){videoSearch=el.value;drawVideoLibrary();}
   else if(el.id==='builder-search'){builderSearch=el.value;drawBuilder();}
   else if(el.id==='builder-name'){builderPlan[builderDay][0]=el.value;}
   else if (el.id==='name' || el.id==='notes') { state[el.id]=el.value; save(); }
@@ -332,6 +337,7 @@ document.addEventListener('change', event=>{
   else if (el.id==='group') { group=el.value; listResults(); }
   else if(el.id==='exercise-favorites'){exerciseFavoritesOnly=el.checked;listResults();}
   else if(el.id==='recipe-favorites'){recipeFavoritesOnly=el.checked;drawRecipes();}
+  else if(el.id==='video-group'){videoFilter=el.value;drawVideoLibrary();}
   else if(el.id==='builder-group'){builderGroup=el.value;drawBuilder();}
   else if(el.id==='recipe-filter'){foodFilter=el.value;drawRecipes();}
   else if(el.id==='recipe-preference'){foodPreference=el.value;drawRecipes();}
