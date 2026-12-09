@@ -1,0 +1,2 @@
+plugins { id 'com.android.application' }
+android { namespace 'br.com.forge.training'; compileSdk 35; defaultConfig { applicationId 'br.com.forge.training'; minSdk 23; targetSdk 35; versionCode 3; versionName '3.0' } }
