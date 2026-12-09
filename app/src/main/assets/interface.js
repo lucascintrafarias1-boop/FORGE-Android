@@ -298,6 +298,7 @@ document.addEventListener('click', event=>{
       if(builderPlan.some(p=>!p[0].trim()||p.length<2)) { toast('Dê nome e inclua um exercício em cada ficha.'); break; }
       if(changePlan(copy(builderPlan))) { state.customPlan=copy(state.plan); save(); go('Treino'); } break;
     }
+    case 'personalVideos': if(window.ForgeAndroid&&window.ForgeAndroid.personalVideoLibrary) window.ForgeAndroid.personalVideoLibrary(); else toast('Disponível no aplicativo Android.'); break;
     case 'back': back(); break;
     case 'next': day=nextPlan(); go('Treino'); break;
     case 'record': record(); break;
