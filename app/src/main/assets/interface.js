@@ -18,6 +18,7 @@ const paths = {
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
 const tabs = {'Início':'home','Treino':'train','Nutrição':'food','Histórico':'history'};
 let page = 'Início', day = nextPlan(), foodDate = localDate(), mealType = 0, editMeal = -1;
+let exerciseFavoritesOnly=false, recipeFavoritesOnly=false, recipeQuery='', guideQuery='';
 let builderPlan=null, builderDay=0, builderSearch='', builderGroup='', foodFilter='', foodPreference='';
 let search = '', group = '', toastHandle, previous = 'Início', lastDate = localDate();
 function info(name) { return movimentos[name] || {grupos:['Personalizado'], dica:'Combine a execução e as séries com seu instrutor.', unidade:'rep.', porLado:false}; }
@@ -42,7 +43,7 @@ function go(target) {
 }
 function back() {
   if (page === 'Início') return false;
-  const target = ['Ajustes','Biblioteca','Rotina','Montador'].includes(page) && tabs[previous] ? previous : 'Início';
+  const target = ['Ajustes','Biblioteca','Rotina','Montador','Guias'].includes(page) && tabs[previous] ? previous : 'Início';
   go(target); return true;
 }
 window.ryotaBack = back;
@@ -61,7 +62,7 @@ function home() {
     button(draft?'Continuar treino':'Abrir treino','next','primary','arrow')+'</div></article>'+
     section('Sua semana','<span class="meta">'+dateLabel(dates[0])+' – '+dateLabel(dates[6])+'</span>')+
     '<article class="week-card"><div class="week">'+week+'</div><div class="week-foot"><span class="dot"></span>'+total+' '+(total===1?'sessão registrada':'sessões registradas')+'</div></article>'+
-    section('Acesso rápido')+'<div class="quick-grid">'+link('Biblioteca','Exercícios','book')+link('Rotina','Rotina','routine')+'</div>';
+    section('Acesso rápido')+'<div class="quick-grid">'+link('Biblioteca','Exercícios','book')+link('Rotina','Rotina','routine')+link('Guias','Guias e conhecimentos','book')+'</div>';
 }
 function modelPicker() {
   const active = activeModel();
@@ -99,17 +100,27 @@ function matchesMovimento(n,m,q,g) {
 }
 function catalog() {
  return heading('Exercícios','Biblioteca de academia · busca por movimento, grupo, porção muscular ou equipamento.')+
- link('Montador','Montar minha ficha','plus')+
- '<div class="searchbox">'+icon('search')+'<input id="search" aria-label="Buscar movimento" placeholder="Ex.: tríceps, sóleo, polia" value="'+esc(search)+'"></div><label class="filter">Grupo muscular<select id="group"><option value="">Todos os grupos</option>'+gruposBiblioteca().map(g=>'<option'+(group===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="results"></div>'+
+ link('Montador','Montar minha ficha','plus')+link('Guias','Guias de academia','book')+
+ '<label class="checkrow"><input type="checkbox" id="exercise-favorites" '+(exerciseFavoritesOnly?'checked':'')+'>Mostrar favoritos</label><div class="searchbox">'+icon('search')+'<input id="search" aria-label="Buscar movimento" placeholder="Ex.: tríceps, sóleo, polia" value="'+esc(search)+'"></div><label class="filter">Grupo muscular<select id="group"><option value="">Todos os grupos</option>'+gruposBiblioteca().map(g=>'<option'+(group===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="results"></div>'+
  '<details class="panel"><summary>Atlas muscular completo</summary><p>Um exercício pode enfatizar uma região, mas nenhuma variação garante isolamento de uma cabeça muscular. Nem toda região precisa de um exercício separado.</p>'+Object.entries(atlas).map(([g,d])=>'<div class="logline"><h3>'+esc(g)+'</h3><p>'+esc(d)+'</p></div>').join('')+'</details>';
 }
 function listResults() {
- const matches=catalogoAcademia().filter(([n,m])=>matchesMovimento(n,m,search,group));
- $('results').innerHTML='<small>'+matches.length+' movimentos</small>'+matches.map(([n,m])=>'<details class="panel"><summary>'+esc(n)+'</summary><p>'+esc(m.dica)+'</p><small>'+esc(equipamento(n)+' · '+m.grupos.join(' · '))+'</small>'+(m.enfase?'<p>'+esc(m.enfase)+'</p>':'')+'</details>').join('')+(matches.length?'':'<p>Tente outro termo ou grupo muscular.</p>');
+ const matches=catalogoAcademia().filter(([n,m])=>matchesMovimento(n,m,search,group)&&(!exerciseFavoritesOnly||state.favoriteExercises.includes(n)));
+ $('results').innerHTML='<small>'+matches.length+' movimentos</small>'+matches.map(([n,m])=>'<details class="panel"><summary>'+esc(n)+'</summary><p>'+esc(m.dica)+'</p><small>'+esc(equipamento(n)+' · '+m.grupos.join(' · '))+'</small>'+(m.enfase?'<p>'+esc(m.enfase)+'</p>':'')+'<button class="secondary" data-favorite-exercise="'+esc(n)+'" aria-pressed="'+state.favoriteExercises.includes(n)+'">'+(state.favoriteExercises.includes(n)?'Remover favorito':'Favoritar')+'</button><p><small>Alternativas do mesmo grupo: '+catalogoAcademia().filter(([other,v])=>other!==n&&v.grupos[0]===m.grupos[0]).slice(0,4).map(([other])=>esc(other)).join(' · ')+'</small></p></details>').join('')+(matches.length?'':'<p>Tente outro termo ou grupo muscular.</p>');
+}
+function savedPlansPanel(){
+ return '<details class="panel"><summary>Minhas fichas salvas ('+state.savedPlans.length+')</summary><label>Nome da cópia<input id="saved-plan-name" maxlength="60" placeholder="Ex.: Minha ficha de academia"></label>'+button('Salvar cópia da edição','saveCopy','secondary')+state.savedPlans.map((x,i)=>'<div class="logline"><b>'+esc(x.name)+'</b><p>'+x.plan.map(p=>esc(p[0])).join(' · ')+'</p><div class="segments"><button data-load-copy="'+i+'">Editar cópia</button><button data-remove-copy="'+i+'">Excluir cópia</button></div></div>').join('')+'<p><small>Salvar uma cópia não troca o treino ativo.</small></p></details>';
+}
+function guidesPage(){
+ return heading('Guias e conhecimentos','Conteúdo educativo disponível offline.')+'<article class="panel"><label>Pesquisar guia<input id="guide-query" placeholder="Ex.: descanso, aparelhos, alimentação" value="'+esc(guideQuery)+'"></label><div id="guide-results"></div></article>';
+}
+function drawGuides(){
+ const matches=guiasRyota.filter(x=>fold(x.join(' ')).includes(fold(guideQuery)));
+ $('guide-results').innerHTML=matches.map(([g,n,d])=>'<details class="logline"><summary>'+esc(n)+'</summary><small>'+esc(g)+'</small><p>'+esc(d)+'</p></details>').join('')||'<p>Nenhum guia encontrado.</p>';
 }
 function builder() {
  const p=builderPlan[builderDay];
- return heading('Montador de fichas','Escolha movimentos da biblioteca, organize sua ficha e revise com seu instrutor.')+
+ return heading('Montador de fichas','Escolha movimentos da biblioteca, organize sua ficha e revise com seu instrutor.')+savedPlansPanel()+
  '<article class="panel"><div class="segments">'+builderPlan.map((x,i)=>'<button data-builder-day="'+i+'" aria-pressed="'+(i===builderDay)+'">'+esc(x[0])+'</button>').join('')+'</div><label>Nome da ficha<input id="builder-name" maxlength="40" value="'+esc(p[0])+'"></label><div id="builder-items"></div>'+button('Salvar minha ficha','builderSave','primary wide','check')+button('Começar PPL vazio','builderEmpty','secondary')+'</article>'+
  '<article class="panel"><h2>Adicionar exercícios</h2><label>Pesquisar<input id="builder-search" value="'+esc(builderSearch)+'" placeholder="Movimento, músculo ou equipamento"></label><label>Grupo<select id="builder-group"><option value="">Todos</option>'+gruposBiblioteca().map(g=>'<option'+(builderGroup===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="builder-results"></div></article>';
 }
@@ -121,14 +132,14 @@ function drawBuilder() {
 function nutritionLibrary() {
  return section('Biblioteca de nutrição')+
  '<details class="panel"><summary>Guia de nutrientes e alimentos</summary>'+alimentosRyota.map(([n,a,d])=>'<div class="logline"><h3>'+esc(n)+'</h3><p>'+esc(a)+'</p><small>'+esc(d)+'</small></div>').join('')+'</details>'+
- '<article class="panel"><h2>Receitas e combinações</h2><label>Tipo de refeição<select id="recipe-filter"><option value="">Todas</option>'+[...refeicoes.slice(0,4),'Antes/depois do treino'].map(x=>'<option'+(foodFilter===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Preferência<select id="recipe-preference"><option value="">Todas</option>'+['Sem carne','Vegetal','Com carne'].map(x=>'<option'+(foodPreference===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><div id="recipe-results"></div></article>'+
+ '<article class="panel"><h2>Receitas e combinações</h2><label>Pesquisar receita<input id="recipe-query" value="'+esc(recipeQuery)+'" placeholder="Ex.: arroz, banana, iogurte"></label><label class="checkrow"><input type="checkbox" id="recipe-favorites" '+(recipeFavoritesOnly?'checked':'')+'>Mostrar favoritas</label><label>Tipo de refeição<select id="recipe-filter"><option value="">Todas</option>'+[...refeicoes.slice(0,4),'Antes/depois do treino'].map(x=>'<option'+(foodFilter===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Preferência<select id="recipe-preference"><option value="">Todas</option>'+['Sem carne','Vegetal','Com carne'].map(x=>'<option'+(foodPreference===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><div id="recipe-results"></div></article>'+
  '<details class="panel"><summary>Saúde, medidas e IMC</summary><p>O IMC é uma relação matemática entre peso e altura, não uma medida direta de gordura, força ou saúde. Para crianças e adolescentes, a interpretação depende da idade, do sexo e das curvas de crescimento e deve ser feita por profissional de saúde. Medidas não definem metas alimentares.</p><p>Para adultos a partir de 20 anos, esta calculadora é opcional e apenas informativa. Nenhum dado é salvo e o resultado não modifica as sugestões de refeições.</p><form id="bmi-form"><label>Faixa etária<select id="bmi-age"><option value="">Selecione</option><option value="young">Menos de 20 anos</option><option value="adult">20 anos ou mais</option></select></label><div id="bmi-fields" hidden><label>Altura (cm)<input id="bmi-height" type="number" min="100" max="250" step="0.1" inputmode="decimal"></label><label>Peso (kg)<input id="bmi-weight" type="number" min="25" max="350" step="0.1" inputmode="decimal"></label><button class="secondary" type="submit">Calcular IMC informativo</button></div><p id="bmi-result" aria-live="polite"></p></form></details>'+
  '<details class="panel"><summary>Organização e recuperação</summary><p>Refeições regulares, água disponível, sono e descanso ajudam no cotidiano. Coma de acordo com a fome, preferências e disponibilidade; não é necessário seguir metas de calorias ou compensar refeições com exercício.</p><p>Adapte os exemplos a alergias, intolerâncias e recomendações de saúde individuais. Procure um nutricionista para orientação pessoal.</p></details>'+
  '<details class="panel"><summary>Referências</summary><p>Ministério da Saúde: Guia Alimentar para a População Brasileira e orientações de saúde de adolescentes. CDC: interpretação do IMC por idade. ACE: biblioteca de exercícios. AAP: treinamento de resistência para jovens.</p></details>';
 }
 function drawRecipes() {
- const matches=receitasRyota.filter(([t,n,d,p])=>(!foodFilter||t===foodFilter)&&(!foodPreference||p===foodPreference||(foodPreference==='Sem carne'&&p==='Vegetal')));
- $('recipe-results').innerHTML='<small>'+matches.length+' ideias</small>'+matches.map(([t,n,d,p])=>'<details class="logline"><summary>'+esc(n)+'</summary><small>'+esc(t+' · '+p)+'</small><p>'+esc(d)+'</p></details>').join('')+(matches.length?'':'<p>Não há ideias com esses filtros.</p>');
+ const matches=receitasRyota.filter(([t,n,d,p])=>fold([t,n,d,p].join(' ')).includes(fold(recipeQuery))&&(!recipeFavoritesOnly||state.favoriteRecipes.includes(n))&&(!foodFilter||t===foodFilter)&&(!foodPreference||p===foodPreference||(foodPreference==='Sem carne'&&p==='Vegetal')));
+ $('recipe-results').innerHTML='<small>'+matches.length+' ideias</small>'+matches.map(([t,n,d,p])=>'<details class="logline"><summary>'+esc(n)+'</summary><small>'+esc(t+' · '+p)+'</small><p>'+esc(d)+'</p><button class="secondary" data-favorite-recipe="'+esc(n)+'" aria-pressed="'+state.favoriteRecipes.includes(n)+'">'+(state.favoriteRecipes.includes(n)?'Remover favorita':'Favoritar')+'</button></details>').join('')+(matches.length?'':'<p>Não há ideias com esses filtros.</p>');
 }
 function food() {
   const meals = state.meals[foodDate] || [], m = meals[editMeal];
@@ -154,16 +165,17 @@ function routinePage() {
 function settings() {
   return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+link('Montador','Abrir montador de fichas','plus')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
     button('Salvar fichas','savePlan','primary','check')+' '+button('Usar ficha de corpo inteiro','resetPlan')+
-    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.3</small>';
+    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.4</small>';
 }
 function render() {
   $('settings').innerHTML = icon('settings');
   $('nav').innerHTML = Object.entries(tabs).map(([n,g])=>'<button data-go="'+n+'" '+(page===n?'aria-current="page"':'')+'>'+icon(g)+'<span>'+n+'</span></button>').join('');
-  const pages = {'Início':home,'Treino':workout,'Biblioteca':catalog,'Montador':builder,'Nutrição':food,'Histórico':historyPage,'Rotina':routinePage,'Ajustes':settings};
+  const pages = {'Início':home,'Treino':workout,'Biblioteca':catalog,'Montador':builder,'Guias':guidesPage,'Nutrição':food,'Histórico':historyPage,'Rotina':routinePage,'Ajustes':settings};
   $('view').innerHTML = (!tabs[page]?button('Voltar','back','textbutton','back'):'')+pages[page]();
   if (page==='Biblioteca') listResults();
   if (page==='Nutrição') { drawIdea(); drawRecipes(); }
   if (page==='Montador') drawBuilder();
+  if (page==='Guias') drawGuides();
 }
 function record() {
   const d = state.draft[day] || {}, p = state.plan[day], date = $('session-date').value;
@@ -239,6 +251,15 @@ function tick() {
 document.addEventListener('click', event=>{
   const el=event.target.closest('button'); if (!el) return;
   const a=el.dataset;
+  if(a.favoriteExercise!==undefined || a.favoriteRecipe!==undefined){
+    const isExercise=a.favoriteExercise!==undefined, key=isExercise?'favoriteExercises':'favoriteRecipes',name=isExercise?a.favoriteExercise:a.favoriteRecipe;
+    const list=state[key], i=list.indexOf(name); if(i>=0)list.splice(i,1);else list.push(name);save();
+    if(isExercise && exerciseFavoritesOnly && i>=0){listResults();return;}
+    if(!isExercise && recipeFavoritesOnly && i>=0){drawRecipes();return;}
+    el.setAttribute('aria-pressed',String(i<0));el.textContent=i<0?(isExercise?'Remover favorito':'Remover favorita'):'Favoritar';return;
+  }
+  if(a.loadCopy!==undefined){const item=state.savedPlans[Number(a.loadCopy)];if(item&&confirm('Abrir esta cópia no montador?')){builderPlan=copy(item.plan);builderDay=0;render();}return;}
+  if(a.removeCopy!==undefined){if(confirm('Excluir somente esta cópia salva?')){state.savedPlans.splice(Number(a.removeCopy),1);save();render();}return;}
   if (a.builderDay!==undefined) { builderDay=Number(a.builderDay); render(); return; }
   if (a.builderAdd!==undefined) { const p=builderPlan[builderDay]; if(movimentos[a.builderAdd]&&!p.includes(a.builderAdd)&&p.length<7) p.push(a.builderAdd); drawBuilder(); return; }
   if (a.builderRemove!==undefined) { builderPlan[builderDay].splice(Number(a.builderRemove)+1,1); drawBuilder(); return; }
@@ -262,6 +283,12 @@ document.addEventListener('click', event=>{
     state.meals[foodDate].splice(Number(a.remove),1); editMeal=-1; save(); render(); return;
   }
   switch (a.act) {
+    case 'saveCopy': {
+      const name=$('saved-plan-name').value.trim();
+      if(!name||builderPlan.some(p=>!p[0].trim()||p.length<2)){toast('Informe um nome e complete as fichas.');break;}
+      if(state.savedPlans.length>=30){toast('Limite de 30 cópias. Exclua uma cópia antiga.');break;}
+      state.savedPlans.push({name,plan:copy(builderPlan)});save();render();toast('Cópia salva.');break;
+    }
     case 'builderEmpty': if(confirm('Limpar a edição atual? Sua ficha ativa permanece até salvar.')) { builderPlan=[['Push'],['Pull'],['Legs']]; builderDay=0; render(); } break;
     case 'builderSave': {
       if(builderPlan.some(p=>!p[0].trim()||p.length<2)) { toast('Dê nome e inclua um exercício em cada ficha.'); break; }
@@ -287,6 +314,8 @@ document.addEventListener('input', event=>{
   if (a.item!==undefined && a.key!=='done') {
     const d=draftForDay(); (d[a.item] || (d[a.item]={}))[a.key]=el.value; save();
   } else if (el.id==='search') { search=el.value; listResults(); }
+  else if(el.id==='recipe-query'){recipeQuery=el.value;drawRecipes();}
+  else if(el.id==='guide-query'){guideQuery=el.value;drawGuides();}
   else if(el.id==='builder-search'){builderSearch=el.value;drawBuilder();}
   else if(el.id==='builder-name'){builderPlan[builderDay][0]=el.value;}
   else if (el.id==='name' || el.id==='notes') { state[el.id]=el.value; save(); }
@@ -301,6 +330,8 @@ document.addEventListener('change', event=>{
     const key=localDate(); (state.routine[key] || (state.routine[key]={}))[a.habit]=el.checked; save();
   } else if (el.id==='session-date') { draftForDay().date=el.value; save(); }
   else if (el.id==='group') { group=el.value; listResults(); }
+  else if(el.id==='exercise-favorites'){exerciseFavoritesOnly=el.checked;listResults();}
+  else if(el.id==='recipe-favorites'){recipeFavoritesOnly=el.checked;drawRecipes();}
   else if(el.id==='builder-group'){builderGroup=el.value;drawBuilder();}
   else if(el.id==='recipe-filter'){foodFilter=el.value;drawRecipes();}
   else if(el.id==='recipe-preference'){foodPreference=el.value;drawRecipes();}
