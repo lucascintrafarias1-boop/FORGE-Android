@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     store=lambda:page.evaluate("JSON.parse(localStorage.getItem('ryota-v7'))")
     page.goto((assets/'index.html').as_uri()); page.locator('.hero').wait_for()
     assert page.locator('h1').inner_text()=='Seu painel'
+    assert page.evaluate("activeModel().id==='ppl-completo' && state.plan.map(p=>p[0]).join(',')==='Push,Pull,Legs'")
     click('next'); assert page.locator('.exercise').count()==6
     page.locator('[data-item="0"][data-key="r"]').fill('9')
     page.locator('[data-item="0"][data-key="kg"]').fill('3.5')
@@ -26,8 +27,8 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.reload(); click('next'); assert page.locator('[data-item="0"][data-key="r"]').input_value()=='9'
     assert page.locator('#timer').is_visible()
     click('record'); assert page.locator('h1').inner_text()=='Histórico' and store()['logs'][0]['items'][0]['r']=='9'
-    nav('Início'); assert 'ficha b' in page.locator('.hero-label').inner_text().casefold()
-    assert page.evaluate("nextPlan()") == 1 and store()['logs'][0]['day']=='A'
+    nav('Início'); assert 'ficha pull' in page.locator('.hero-label').inner_text().casefold()
+    assert page.evaluate("nextPlan()") == 1 and store()['logs'][0]['day']=='Push'
     nav('Nutrição'); page.locator('#meal-type').select_option('1'); click('useIdea')
     page.locator('#meal-form button[type=submit]').click()
     page.locator('[data-edit="0"]').click(); page.locator('#meal-note').fill('Arroz, feijão e couve'); page.locator('#meal-form button[type=submit]').click()
@@ -50,7 +51,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.locator('#settings').click(); page.locator('summary').first.click(); page.locator('#plan-0').fill('Prancha\nPersonalizado 1'); click('savePlan')
     assert store()['draft']['0']['1']['r']=='7'
     page.evaluate("localStorage.clear(); localStorage.setItem('forge-v5',JSON.stringify({name:'Migração',plan:anteriores[0],logs:state.logs,routine:state.routine}))"); page.reload()
-    assert page.evaluate("same(state.plan,fichas) && state.logs.length===1 && state.name==='Migração'")
+    assert page.evaluate("same(state.plan,pplPadrao) && state.logs.length===1 && state.name==='Migração'")
     page.evaluate("localStorage.setItem('forge-v5',JSON.stringify({plan:anteriores[0],logs:[],draft:{0:{2:{r:'10'}}}}))");page.reload()
     assert page.evaluate("same(state.plan,anteriores[0]) && state.draft[0][2].r==='10'")
     page.evaluate("localStorage.setItem('forge-v5',JSON.stringify({plan:[['A','Meu exercício']],logs:[]}))");page.reload()
@@ -61,7 +62,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
         for t in ['Treino','Nutrição','Histórico','Início']:
             nav(t); assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,t)
     nav('Treino')
-    assert page.locator('[data-model]').count()==4
+    assert page.locator('[data-model]').count()==5
     for model in ['ppl-maquinas','ppl-misto','ppl-polias']:
         page.get_by_text('Modelos de treino',exact=False).first.click()
         page.locator('[data-model="'+model+'"]').click()
@@ -77,6 +78,10 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.get_by_text('Modelos de treino',exact=False).first.click()
     page.locator('[data-model="full"]').click()
     assert page.evaluate("same(state.plan,fichas)")
+    page.reload(); nav('Treino')
+    assert page.evaluate("same(state.plan,fichas)")
+    page.locator('#settings').click(); click('resetPlan')
+    assert page.evaluate("same(state.plan,pplPadrao)")
     page.evaluate("state.plan=[['X','Prancha']]; state.logs=[{date:localDate(),day:'X',items:[{name:'Prancha',r:'10'}]}]; save()")
     page.reload(); nav('Treino')
     page.get_by_text('Modelos de treino',exact=False).first.click()
@@ -144,6 +149,12 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.locator('#video-search').fill('Remada')
     assert page.locator('#video-results video').count()==2
     assert page.evaluate("videosRyota.every(v=>v.bytes>10000 && v.author && v.source && v.sha256)")
+    page.evaluate("localStorage.setItem('ryota-v7',JSON.stringify({...fresh(),version:7,plan:fichas,logs:[{date:localDate(),day:'A',items:[]}]}))")
+    page.reload()
+    assert page.evaluate("same(state.plan,pplPadrao) && state.logs.length===1")
+    page.evaluate("localStorage.setItem('ryota-v7',JSON.stringify({...fresh(),version:7,plan:fichas,draft:{0:{0:{r:'8'}}}}))")
+    page.reload()
+    assert page.evaluate("same(state.plan,fichas) && state.draft[0][0].r==='8'")
     assert not errors,errors
     print('Fluxos de treino, cronômetro, refeições, biblioteca, rotina, backup, fichas personalizadas, migração e 3 larguras OK.')
     browser.close()
