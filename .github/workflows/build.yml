@@ -18,6 +18,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Preparar biblioteca de vídeos offline
+        run: python3 scripts/prepare_media.py
       - run: gradle assembleDebug --stacktrace
       - name: Verificar assinatura do APK
         run: "$ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose app/build/outputs/apk/debug/app-debug.apk"
