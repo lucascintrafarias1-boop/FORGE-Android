@@ -26,6 +26,8 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private static final int IMPORT = 12;
     private static final int EXPORT = 13;
+    private static final int VIDEO_IMPORT = 14;
+    private static final long VIDEO_LIMIT = 2_000_000_000L;
     private static final String HOME = "file:///android_asset/index.html";
     private static final int BACKGROUND = Color.rgb(16, 18, 15);
     private WebView web;
@@ -76,7 +78,54 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME);
     }
 
+    private org.json.JSONArray personalVideos() {
+        try { return new org.json.JSONArray(getPreferences(MODE_PRIVATE).getString("personalVideos","[]")); }
+        catch (org.json.JSONException ex) { return new org.json.JSONArray(); }
+    }
+    private void storeVideos(org.json.JSONArray list) {
+        getPreferences(MODE_PRIVATE).edit().putString("personalVideos",list.toString()).apply();
+    }
+    private void showVideoList() {
+        org.json.JSONArray list=personalVideos();
+        String[] names=new String[list.length()];
+        long total=0;
+        for(int i=0;i<list.length();i++){org.json.JSONObject v=list.optJSONObject(i); names[i]=v.optString("name");total+=v.optLong("bytes");}
+        String title="Meus vídeos · "+String.format(java.util.Locale.US,"%.1f",total/1000000.0)+" MB / 2000 MB";
+        new android.app.AlertDialog.Builder(this).setTitle(title).setItems(names,(dialog,index)-> {
+            org.json.JSONObject v=list.optJSONObject(index);
+            new android.app.AlertDialog.Builder(this).setTitle(v.optString("name"))
+                .setPositiveButton("Assistir",(d,w)->{
+                    Intent intent=new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(v.optString("uri")),"video/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try{startActivity(intent);}catch(ActivityNotFoundException|SecurityException ex){message("Vídeo indisponível ou sem player compatível.");}
+                }).setNeutralButton("Remover da lista",(d,w)->{
+                    Uri uri=Uri.parse(v.optString("uri"));
+                    try{getContentResolver().releasePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ignored){}
+                    list.remove(index);storeVideos(list);showVideoList();
+                }).setNegativeButton("Cancelar",null).show();
+        }).setPositiveButton("Adicionar vídeos",(d,w)->{
+            Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*")
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            try{startActivityForResult(intent,VIDEO_IMPORT);}catch(ActivityNotFoundException ex){message("Seletor de vídeos indisponível.");}
+        }).setNegativeButton("Fechar",null).show();
+    }
+    private void addVideo(Uri uri, org.json.JSONArray list) {
+        if(uri==null||!"content".equals(uri.getScheme()))return;
+        long total=0;
+        for(int i=0;i<list.length();i++){org.json.JSONObject old=list.optJSONObject(i);if(uri.toString().equals(old.optString("uri")))return;total+=old.optLong("bytes");}
+        try(android.database.Cursor c=getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME,android.provider.OpenableColumns.SIZE},null,null,null)){
+            if(c==null||!c.moveToFirst()||c.isNull(1)){message("Tamanho do arquivo indisponível.");return;}
+            long bytes=c.getLong(1);
+            if(bytes<=0||bytes>VIDEO_LIMIT-total){message("Limite de 2 GB da videoteca pessoal.");return;}
+            String mime=getContentResolver().getType(uri);
+            if(mime==null||!mime.startsWith("video/")){message("Selecione um arquivo de vídeo.");return;}
+            getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            org.json.JSONObject entry=new org.json.JSONObject();
+            entry.put("name",c.getString(0));entry.put("uri",uri.toString());entry.put("bytes",bytes);list.put(entry);
+        }catch(RuntimeException|org.json.JSONException ex){message("Não foi possível adicionar este vídeo.");}
+    }
+
     public class Bridge {
+        @JavascriptInterface public void personalVideoLibrary(){runOnUiThread(()->showVideoList());}
         @JavascriptInterface public void exportBackup(String data) {
             runOnUiThread(() -> {
                 try (java.io.FileOutputStream out = new java.io.FileOutputStream(backupFile())) {
@@ -91,6 +140,12 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
+        if(req==VIDEO_IMPORT && result==RESULT_OK && data!=null){
+            org.json.JSONArray list=personalVideos();
+            if(data.getClipData()!=null){for(int i=0;i<data.getClipData().getItemCount();i++)addVideo(data.getClipData().getItemAt(i).getUri(),list);}
+            else addVideo(data.getData(),list);
+            storeVideos(list);showVideoList();return;
+        }
         if (req == IMPORT && picker != null) {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             picker = null;
