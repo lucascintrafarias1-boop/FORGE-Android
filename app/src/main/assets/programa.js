@@ -215,3 +215,81 @@ const receitasRyota = [
  ['Antes/depois do treino','Iogurte, fruta e aveia','Misture os ingredientes e consuma conforme sua rotina.','Sem carne'],
  ['Antes/depois do treino','Pão com pasta de feijão','Amasse feijão cozido, tempere e sirva com pão.','Vegetal']
 ];
+
+
+/* Conteúdo original offline: opções para consulta, não volume adicional de treino. */
+const movimentos74 = [
+ ['Supino horizontal convergente','Peito · Tríceps · Ombros','Máquina','Peitoral maior','Ajuste o banco com o instrutor; aproxime as alças e controle o retorno.'],
+ ['Supino inclinado convergente','Peito · Ombros · Tríceps','Máquina','Porção clavicular','Apoie as costas e mantenha os pés firmes durante o movimento.'],
+ ['Crucifixo unilateral na polia','Peito · Ombros','Polia','Adução do braço','Mantenha postura estável e movimento confortável; alterne os lados.'],
+ ['Elevação lateral máquina','Ombros','Máquina','Deltoide lateral','Ajuste a altura do apoio e eleve os braços sem impulso.'],
+ ['Desenvolvimento convergente','Ombros · Tríceps','Máquina','Deltoide anterior e lateral','Ajuste o encosto e mova as alças dentro da amplitude confortável.'],
+ ['Tríceps máquina sentada','Tríceps','Máquina','Extensão do cotovelo','Mantenha os braços apoiados conforme o equipamento.'],
+ ['Tríceps com barra V na polia','Tríceps','Polia','Todas as cabeças do tríceps','Mantenha cotovelos junto ao tronco e controle a volta.'],
+ ['Remada articulada com apoio','Costas · Trapézio · Bíceps','Máquina','Romboides e dorsais','Mantenha o peito apoiado e evite elevar os ombros.'],
+ ['Puxada unilateral na polia','Costas · Bíceps','Polia','Latíssimo e redondo maior','Ajuste o assento e puxe o cotovelo sem inclinar o tronco.'],
+ ['Remada baixa pegada neutra','Costas · Trapézio · Bíceps','Polia','Dorsais e musculatura escapular','Use apoio firme para os pés e mantenha o tronco estável.'],
+ ['Remada aberta máquina','Costas · Trapézio · Ombros posteriores','Máquina','Trapézio médio e deltoide posterior','Regule o apoio de peito; não force os ombros para trás.'],
+ ['Rosca alternada sentado','Bíceps · Antebraços','Halteres','Flexores do cotovelo','Mantenha costas apoiadas e alterne os braços sem impulso.'],
+ ['Rosca martelo na corda','Bíceps · Antebraços','Polia','Braquial e braquiorradial','Mantenha punhos neutros e cotovelos próximos ao corpo.'],
+ ['Rosca Scott na polia','Bíceps · Antebraços','Polia','Flexores do cotovelo','Peça ajuste do banco; controle o retorno sem forçar a extensão.'],
+ ['Leg press horizontal','Quadríceps · Glúteos · Adutores','Máquina','Extensores do joelho e quadril','Mantenha costas e pés apoiados; use amplitude orientada.'],
+ ['Flexora em pé máquina','Posteriores de coxa','Máquina','Flexores do joelho','Regule o apoio, mantenha o quadril estável e alterne as pernas.'],
+ ['Extensora unilateral','Quadríceps','Máquina','Quatro porções do quadríceps','Alinhe o joelho ao eixo e alterne as pernas com controle.'],
+ ['Abdução de quadril máquina','Glúteos · Abdutores','Máquina','Glúteos médio e mínimo','Mantenha o tronco apoiado e mova as pernas sem impulso.'],
+ ['Panturrilha no leg press','Panturrilhas','Máquina','Gastrocnêmio e sóleo','Faça apenas com equipamento apropriado e ajuste supervisionado pelo instrutor.'],
+ ['Equilíbrio com apoio no solo','Estabilizadores do tronco · Glúteos','Apoio firme','Controle postural','Perto de um apoio firme, transfira o peso entre os pés de forma confortável.'],
+ ['Abdominal reverso no colchonete','Abdômen','Colchonete','Reto abdominal','Deite e mova o quadril de forma controlada, respirando normalmente.'],
+ ['Pallof press sentado','Oblíquos · Estabilizadores do tronco','Polia','Controle de rotação','Com orientação, mantenha tronco estável e resistência confortável.']
+];
+for(const [n,g,e,em,d] of movimentos74){movimento(n,g,d); movimentos[n].equipamento=e;movimentos[n].enfase=em;}
+receitasRyota.push(
+ ['Café da manhã','Pão integral com ricota e pera','Monte o pão com ricota e acompanhe com pera higienizada.','Sem carne'],
+ ['Café da manhã','Mingau de aveia com maçã','Cozinhe aveia com leite ou bebida vegetal fortificada e misture maçã.','Sem carne'],
+ ['Café da manhã','Pão com abacate e tomate','Amasse abacate e coloque no pão com tomate higienizado.','Vegetal'],
+ ['Café da manhã','Iogurte com mamão e granola','Combine iogurte, mamão e granola que você goste.','Sem carne'],
+ ['Café da manhã','Cuscuz com legumes e ovo','Sirva cuscuz com legumes refogados e ovo bem cozido.','Sem carne'],
+ ['Café da manhã','Sanduíche de queijo branco','Recheie o pão com queijo branco e acompanhe com fruta.','Sem carne'],
+ ['Almoço','Arroz, feijão preto e carne com cenoura','Combine arroz e feijão com carne bem cozida e cenoura.','Com carne'],
+ ['Almoço','Frango com mandioca e salada','Cozinhe bem o frango e a mandioca; sirva com folhas higienizadas.','Com carne'],
+ ['Almoço','Peixe com arroz e feijão','Prepare o peixe até cozinhar completamente e acompanhe legumes.','Com carne'],
+ ['Almoço','Omelete com arroz e feijão','Prepare omelete com legumes e sirva com arroz e feijão.','Sem carne'],
+ ['Almoço','Batata com lentilha e couve','Cozinhe batata e lentilha; acompanhe couve refogada.','Vegetal'],
+ ['Almoço','Arroz com ervilha e cenoura','Misture arroz, ervilha cozida e cenoura; complete com feijão ou tofu.','Vegetal'],
+ ['Almoço','Feijão-fradinho com tomate e arroz','Misture feijão-fradinho cozido com tomate, temperos e arroz.','Vegetal'],
+ ['Almoço','Macarrão com frango e brócolis','Combine macarrão com frango cozido e brócolis.','Com carne'],
+ ['Lanche','Maçã com pasta de amendoim','Sirva maçã higienizada com pasta de amendoim, se tolerada.','Vegetal'],
+ ['Lanche','Pão com ovo mexido','Prepare ovo bem cozido e sirva no pão.','Sem carne'],
+ ['Lanche','Iogurte com morango e aveia','Misture iogurte, morangos higienizados e aveia.','Sem carne'],
+ ['Lanche','Cuscuz com banana','Prepare cuscuz e sirva com banana e acompanhamentos de preferência.','Vegetal'],
+ ['Lanche','Torrada com pasta de lentilha','Amasse lentilha cozida com temperos e sirva sobre torrada.','Vegetal'],
+ ['Lanche','Sanduíche de atum e tomate','Use atum conservado de acordo com o rótulo e tomate higienizado.','Com carne'],
+ ['Jantar','Sopa de mandioquinha e frango','Cozinhe mandioquinha, legumes e frango até ficarem macios.','Com carne'],
+ ['Jantar','Omelete com espinafre e pão','Cozinhe bem os ovos com espinafre higienizado.','Sem carne'],
+ ['Jantar','Arroz, feijão e legumes assados','Sirva legumes variados com arroz e feijão.','Vegetal'],
+ ['Jantar','Macarrão ao molho de tomate e lentilha','Misture macarrão cozido com molho e lentilha.','Vegetal'],
+ ['Jantar','Batata com peixe e ervilhas','Cozinhe batata e ervilha; prepare o peixe completamente.','Com carne'],
+ ['Jantar','Cuscuz com tofu e legumes','Prepare cuscuz e acompanhe tofu e legumes refogados.','Vegetal'],
+ ['Antes/depois do treino','Pão com ovo e fruta','Uma combinação familiar para encaixar na rotina conforme a fome.','Sem carne'],
+ ['Antes/depois do treino','Mingau de aveia','Prepare com leite ou bebida vegetal fortificada e fruta de preferência.','Sem carne'],
+ ['Antes/depois do treino','Sanduíche de ricota','Monte o pão com ricota e acompanhe fruta ou água conforme desejar.','Sem carne'],
+ ['Antes/depois do treino','Batata e feijão','A refeição habitual com batata, feijão e legumes também é uma opção.','Vegetal']
+);
+const guiasRyota = [
+ ['Academia','Como ajustar um aparelho','Peça ao instrutor que demonstre regulagem de assento, encosto e apoios. Antes de iniciar, confirme que a posição é confortável e o equipamento está estável.'],
+ ['Academia','Escolha entre máquinas, cabos e halteres','Máquinas orientam o trajeto; cabos e halteres oferecem outras possibilidades. Nenhum equipamento é obrigatório. Escolha uma alternativa que você consiga controlar com orientação.'],
+ ['Academia','Substituir exercícios','Compare grupo muscular e padrão de movimento. Use alternativas em vez de adicionar todos os exercícios disponíveis à sessão.'],
+ ['Academia','Séries, repetições e descanso','Uma série é um conjunto de repetições. A ficha pode registrar o que foi feito, sem obrigar aumento de carga ou repetição. Descanse quando precisar.'],
+ ['Academia','Diferença entre Push, Pull e Legs','Push reúne movimentos de empurrar; Pull reúne movimentos de puxar; Legs organiza movimentos de pernas e quadril. Estabilização pode aparecer em qualquer ficha.'],
+ ['Academia','Técnica e desconforto','Não continue um movimento que provoque dor. Informe o instrutor e procure avaliação de saúde se o desconforto persistir.'],
+ ['Recuperação','Sono e descanso','Sono regular e intervalos entre sessões são importantes. A rotina de treino deve permitir escola, lazer e descanso.'],
+ ['Recuperação','Retornar depois de uma pausa','Não é necessário compensar dias perdidos. Retome de forma gradual com orientação e respeite como você está se sentindo.'],
+ ['Recuperação','Hidratação no cotidiano','Tenha água disponível e faça pausas para beber, especialmente em ambientes quentes.'],
+ ['Alimentação','Variedade e refeições regulares','Combine alimentos de grupos diferentes conforme disponibilidade, fome, costumes e preferências. Não há necessidade de um cardápio rígido.'],
+ ['Alimentação','Alimentos antes e depois de atividades','Refeições habituais e lanches familiares podem fazer parte da rotina. Escolha opções bem toleradas; não existe uma receita obrigatória.'],
+ ['Alimentação','Alergias e intolerâncias','Leia rótulos e adapte ingredientes conforme necessidades individuais. Em caso de alergia, siga a orientação de saúde e evite contaminação cruzada.'],
+ ['Alimentação','Compras e aproveitamento','Planeje compras considerando alimentos da estação, feijões, cereais e preparações disponíveis. Aproveite sobras com conservação adequada.'],
+ ['Alimentação','Segurança na cozinha','Lave mãos e utensílios, separe alimentos crus dos prontos e cozinhe completamente carnes e ovos. Refrigere as sobras prontamente.'],
+ ['Aplicativo','Dados offline','Os registros ficam no armazenamento local. Use Ajustes para exportar um backup antes de trocar de aparelho ou desinstalar.'],
+ ['Aplicativo','Monte e revise sua ficha','Use a biblioteca para escolher movimentos, dê nome às fichas e salve uma cópia. Revise com um instrutor antes de aplicar.']
+];
