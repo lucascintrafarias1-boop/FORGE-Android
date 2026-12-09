@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
             nav(t); assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,t)
     nav('Treino')
     assert page.locator('[data-model]').count()==4
-    for model in ['ppl-maquinas','ppl-misto','ppl-casa']:
+    for model in ['ppl-maquinas','ppl-misto','ppl-polias']:
         page.get_by_text('Modelos de treino',exact=False).first.click()
         page.locator('[data-model="'+model+'"]').click()
         assert page.evaluate("activeModel().id")==model
