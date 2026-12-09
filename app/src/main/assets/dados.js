@@ -10,7 +10,7 @@ function dateOK(key) {
   return typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && localDate(new Date(key + 'T12:00:00')) === key;
 }
 function fresh() {
-  return { version:7, name:'', notes:'', plan:copy(fichas), logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
+  return { version:7, name:'', notes:'', plan:copy(fichas), customPlan:null, logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
 }
 function normalize(raw, legacy) {
   if (!object(raw) || !Array.isArray(raw.plan) || !raw.plan.length ||
@@ -19,6 +19,7 @@ function normalize(raw, legacy) {
         l.items.every(x => object(x) && typeof x.name === 'string'))) throw Error('Estrutura inválida');
   const s = fresh();
   s.plan = copy(raw.plan);
+  if (Array.isArray(raw.customPlan) && raw.customPlan.length && raw.customPlan.every(p => Array.isArray(p) && p.length > 1 && p.every(x => typeof x === 'string' && x.trim()))) s.customPlan = copy(raw.customPlan);
   s.logs = copy(raw.logs);
   s.name = textValue(raw.name);
   s.notes = textValue(raw.notes);
@@ -64,7 +65,12 @@ function save() {
   try { localStorage.setItem(STORE, JSON.stringify(state)); return true; }
   catch (e) { alert('Armazenamento indisponível. Exporte seu backup nos Ajustes antes de fechar o app.'); return false; }
 }
+function activeModel(plan = state.plan) {
+  return modelosTreino.find(model => same(plan,model.plan));
+}
 function planName(i) {
+  const model = activeModel();
+  if (model) return (model.names || nomesPPL)[i];
   return fichas[i] && same(state.plan[i],fichas[i]) ? nomesFichas[i] : 'Ficha personalizada';
 }
 function nextPlan() {
