@@ -32,7 +32,7 @@ function visualAtlas(){
 }
 function videoLibrary(){
  return heading('Videoteca offline','Demonstrações em aparelhos de academia, com créditos e controles de reprodução.')+
- '<article class="panel"><p>Consulte os vídeos com seu instrutor. Eles são demonstrações gerais, não uma prescrição individual. O áudio original está em inglês.</p><label>Pesquisar vídeo<input id="video-search" value="'+esc(videoSearch)+'" placeholder="Ex.: remada, perna, aparelho"></label><label>Grupo<select id="video-group"><option value="">Todos</option>'+['Push','Pull','Legs','Core'].map(g=>'<option'+(g===videoFilter?' selected':'')+'>'+g+'</option>').join('')+'</select></label></article><div id="video-results"></div>'+link('Atlas','Atlas visual','book');
+ '<article class="panel"><p>Consulte os vídeos com seu instrutor. Eles são demonstrações gerais, não uma prescrição individual. Os clipes da biblioteca atual não têm áudio.</p><label>Pesquisar vídeo<input id="video-search" value="'+esc(videoSearch)+'" placeholder="Ex.: remada, perna, aparelho"></label><label>Grupo<select id="video-group"><option value="">Todos</option>'+['Push','Pull','Legs','Core'].map(g=>'<option'+(g===videoFilter?' selected':'')+'>'+g+'</option>').join('')+'</select></label></article><div id="video-results"></div>'+link('Atlas','Atlas visual','book');
 }
 function drawVideoLibrary(){
  const items=videosRyota.filter(v=>(!videoFilter||videoFilter===v.group)&&fold([v.name,v.group,v.description].join(' ')).includes(fold(videoSearch)));
@@ -40,5 +40,5 @@ function drawVideoLibrary(){
 }
 function movementVideo(name){
  const v=videosRyota.find(x=>x.name===name);
- return v?'<details><summary>Vídeo demonstrativo</summary><video class="exercise-video" controls playsinline preload="none" src="'+esc(v.file)+'" aria-label="'+esc(v.name)+'"></video><p><small>CDC · domínio público nos EUA · áudio original em inglês.</small></p></details>':'';
+ return v?'<details><summary>Vídeo demonstrativo</summary><video class="exercise-video" controls playsinline preload="none" src="'+esc(v.file)+'" aria-label="'+esc(v.name)+'"></video><p><small>'+esc(v.author)+' · '+esc(v.license)+' · '+esc(v.audio||'')+'.</small></p></details>':'';
 }
