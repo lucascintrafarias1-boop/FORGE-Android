@@ -129,6 +129,21 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.locator('#exercise-favorites').check()
     assert page.locator('#results details').count()==1
     assert page.evaluate("Object.keys(movimentos).length>=80 && receitasRyota.length===50 && guiasRyota.length===16")
+    nav('Início')
+    page.get_by_text('Atlas visual',exact=True).click()
+    page.locator('[data-side="back"]').click()
+    page.locator('[data-region="Glúteos"]').click()
+    assert page.locator('.map-zone.selected').count()==2
+    page.get_by_role('button',name='Consultar exercícios').click()
+    assert page.locator('#group').input_value()=='Glúteos'
+    nav('Início')
+    page.get_by_text('Videoteca offline',exact=True).click()
+    assert page.locator('#video-results video').count()==9
+    page.locator('#video-group').select_option('Pull')
+    assert page.locator('#video-results video').count()==2
+    page.locator('#video-search').fill('Remada')
+    assert page.locator('#video-results video').count()==1
+    assert page.evaluate("videosRyota.every(v=>v.bytes>100000 && v.author && v.source)")
     assert not errors,errors
     print('Fluxos de treino, cronômetro, refeições, biblioteca, rotina, backup, fichas personalizadas, migração e 3 larguras OK.')
     browser.close()
