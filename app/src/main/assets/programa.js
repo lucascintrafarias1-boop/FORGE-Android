@@ -73,19 +73,145 @@ movimento('Cadeira abdutora', 'Abdutores · Glúteos', 'Regule o assento e abra 
 const modelosTreino = [
   {id:'full',nome:'Corpo inteiro · Academia',descricao:'As três fichas originais de força, controle e equilíbrio na academia.',plan:fichas,names:nomesFichas},
   {id:'ppl-maquinas',nome:'PPL · Máquinas',descricao:'Academia: movimentos guiados e apoio para aprender a técnica.',plan:[
-    ['Push','Supino máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia'],
+    ['Push','Supino máquina','Supino inclinado máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia'],
     ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca martelo','Bird dog'],
-    ['Legs','Leg press','Mesa flexora','Elevação pélvica','Panturrilha sentada','Dead bug']
+    ['Legs','Leg press','Mesa flexora','Elevação pélvica','Panturrilha sentada','Dead bug','Cadeira abdutora']
   ]},
   {id:'ppl-misto',nome:'PPL · Máquinas e halteres',descricao:'Academia: combina aparelhos, bancos e halteres.',plan:[
-    ['Push','Supino inclinado máquina','Flexão inclinada','Elevação lateral','Tríceps corda'],
+    ['Push','Supino inclinado máquina','Supino reto com halteres','Elevação lateral','Tríceps corda','Desenvolvimento com halteres sentado'],
     ['Pull','Puxada neutra','Remada com halter apoiada','Crucifixo inverso máquina','Rosca direta com halteres','Bird dog'],
     ['Legs','Agachamento ao banco','Cadeira flexora','Subida no degrau','Panturrilha em pé máquina','Prancha lateral com joelhos apoiados']
   ]},
   {id:'ppl-polias',nome:'PPL · Polias e aparelhos',descricao:'Academia: exercícios em cabos, aparelhos e banco de apoio.',plan:[
-    ['Push','Crucifixo máquina','Supino inclinado máquina','Elevação lateral na polia','Tríceps corda'],
+    ['Push','Crucifixo máquina','Supino inclinado máquina','Elevação lateral na polia','Tríceps corda','Desenvolvimento máquina'],
     ['Pull','Puxada neutra','Remada baixa na polia','Crucifixo inverso máquina','Rosca na polia','Bird dog'],
     ['Legs','Leg press','Cadeira flexora','Cadeira abdutora','Panturrilha em pé máquina','Prancha']
   ]}
 ];
 const nomesPPL = ['Peito, ombros e tríceps','Costas, bíceps e estabilização','Pernas, glúteos e core'];
+
+
+/* Atlas anatômico: regiões e ênfases, não isolamento. */
+const atlas = {
+ 'Peito':'Peitoral maior: porções clavicular e esternocostal (inclui fibras inferiores).',
+ 'Ombros':'Deltoide anterior, lateral e posterior; manguito rotador: supraespinal, infraespinal, redondo menor e subescapular.',
+ 'Ombros posteriores':'Deltoide posterior; estabilizadores escapulares.',
+ 'Tríceps':'Cabeças longa, lateral e medial trabalham juntas na extensão do cotovelo.',
+ 'Bíceps':'Cabeças longa e curta; braquial e braquiorradial auxiliam a flexão.',
+ 'Costas':'Latíssimo do dorso, redondo maior, romboides e musculatura escapular.',
+ 'Trapézio':'Porções superior, média e inferior.',
+ 'Antebraços':'Flexores e extensores do punho e dedos, pronadores e supinadores.',
+ 'Quadríceps':'Reto femoral, vastos medial, lateral e intermédio.',
+ 'Posteriores de coxa':'Bíceps femoral (cabeças longa e curta), semitendíneo e semimembranáceo.',
+ 'Glúteos':'Glúteos máximo, médio e mínimo.',
+ 'Adutores':'Adutores longo, curto e magno, grácil e pectíneo.',
+ 'Abdutores':'Glúteos médio e mínimo; tensor da fáscia lata.',
+ 'Panturrilhas':'Gastrocnêmio (cabeças medial e lateral) e sóleo.',
+ 'Abdômen':'Reto abdominal, transverso e oblíquos; estabilização do tronco.',
+ 'Oblíquos':'Oblíquos interno e externo.',
+ 'Lombar':'Eretores da espinha e multífidos.',
+ 'Estabilizadores do tronco':'Abdômen, diafragma, multífidos e musculatura profunda.',
+ 'Manguito rotador':'Supraespinal, infraespinal, redondo menor e subescapular.',
+ 'Tibial anterior':'Dorsiflexores do tornozelo.'
+};
+const extrasAcademia = [
+ ['Supino reto com halteres','Peito · Tríceps · Ombros','Banco e halteres','Peitoral esternocostal; os demais feixes também participam.'],
+ ['Supino inclinado com halteres','Peito · Tríceps · Ombros','Banco e halteres','Ênfase clavicular do peitoral e deltoide anterior.'],
+ ['Supino declinado máquina','Peito · Tríceps','Máquina','Ênfase nas fibras esternocostais inferiores.'],
+ ['Crucifixo na polia','Peito · Ombros','Polia','Adução horizontal; peitoral maior.'],
+ ['Elevação frontal com halteres','Ombros','Halteres','Deltoide anterior.'],
+ ['Face pull na polia','Ombros posteriores · Trapézio · Manguito rotador','Polia','Deltoide posterior e controle escapular.'],
+ ['Rotação externa na polia leve','Manguito rotador','Polia','Infraespinal e redondo menor; orientação individual.'],
+ ['Rotação interna na polia leve','Manguito rotador','Polia','Subescapular; orientação individual.'],
+ ['Tríceps acima da cabeça na polia','Tríceps','Polia','Cabeça longa em posição alongada; todas as cabeças participam.'],
+ ['Tríceps unilateral na polia','Tríceps','Polia','Extensão de cotovelo; cabeças longa, lateral e medial.'],
+ ['Rosca Scott máquina','Bíceps · Antebraços','Máquina','Flexores do cotovelo; ambas as cabeças do bíceps.'],
+ ['Rosca inclinada com halteres','Bíceps · Antebraços','Banco e halteres','Bíceps em posição alongada; ambas as cabeças.'],
+ ['Rosca inversa na polia','Antebraços · Bíceps','Polia','Braquiorradial e flexores do cotovelo.'],
+ ['Flexão de punho com halter','Antebraços','Halteres','Flexores do punho.'],
+ ['Extensão de punho com halter','Antebraços','Halteres','Extensores do punho.'],
+ ['Remada alta com apoio no peito','Costas · Trapézio · Ombros posteriores','Máquina','Romboides, trapézio médio e deltoide posterior.'],
+ ['Pullover na máquina','Costas','Máquina','Latíssimo e redondo maior.'],
+ ['Encolhimento com halteres','Trapézio','Halteres','Trapézio superior.'],
+ ['Elevação em Y no banco inclinado','Trapézio · Ombros','Banco','Controle escapular, trapézio inferior.'],
+ ['Extensão lombar máquina','Lombar · Glúteos','Máquina','Eretores da espinha; amplitude orientada.'],
+ ['Hack squat máquina','Quadríceps · Glúteos · Adutores','Máquina','Extensores do joelho e quadril.'],
+ ['Cadeira adutora','Adutores','Máquina','Adutores do quadril.'],
+ ['Elevação pélvica máquina','Glúteos · Posteriores de coxa','Máquina','Glúteo máximo e extensão do quadril.'],
+ ['Extensão de quadril na polia','Glúteos · Posteriores de coxa','Polia','Glúteo máximo; estabilização do quadril.'],
+ ['Abdução de quadril na polia','Abdutores · Glúteos','Polia','Glúteos médio e mínimo.'],
+ ['Flexora unilateral máquina','Posteriores de coxa','Máquina','Flexores do joelho, incluindo bíceps femoral de cabeça curta.'],
+ ['Elevação de ponta dos pés com apoio','Tibial anterior','Apoio firme','Dorsiflexão do tornozelo.'],
+ ['Abdominal máquina','Abdômen','Máquina','Reto abdominal; controle da amplitude.'],
+ ['Pallof press na polia','Oblíquos · Estabilizadores do tronco','Polia','Resistência à rotação; controle do tronco.'],
+ ['Rotação de tronco controlada na polia','Oblíquos','Polia','Controle rotacional; orientação do instrutor.']
+];
+for (const [n,g,e,em] of extrasAcademia) {
+  movimento(n,g,'Peça ao instrutor para ajustar o equipamento e demonstrar o movimento. Use amplitude e resistência confortáveis, sem dor.');
+  movimentos[n].equipamento=e; movimentos[n].enfase=em;
+}
+const enfasesExistentes = {
+ 'Supino máquina':'Peitoral esternocostal, deltoide anterior e tríceps.',
+ 'Supino inclinado máquina':'Porção clavicular do peitoral; deltoide anterior.',
+ 'Desenvolvimento máquina':'Deltoides anterior e lateral; tríceps.',
+ 'Elevação lateral':'Deltoide lateral.', 'Elevação lateral na polia':'Deltoide lateral.',
+ 'Crucifixo inverso máquina':'Deltoide posterior, romboides e trapézio médio.',
+ 'Remada sentada':'Latíssimo, romboides e trapézio médio.',
+ 'Puxada frontal':'Latíssimo e redondo maior; flexores do cotovelo.',
+ 'Rosca martelo':'Braquial, braquiorradial e bíceps.',
+ 'Tríceps corda':'Cabeças longa, lateral e medial; não isola uma cabeça.',
+ 'Tríceps na polia':'Todas as cabeças do tríceps.',
+ 'Leg press':'Vastos e reto femoral, glúteo máximo e adutores.',
+ 'Cadeira extensora':'Quatro porções do quadríceps.',
+ 'Mesa flexora':'Bíceps femoral, semitendíneo e semimembranáceo.',
+ 'Cadeira flexora':'Flexores do joelho, incluindo as duas cabeças do bíceps femoral.',
+ 'Panturrilha sentada':'Ênfase no sóleo.',
+ 'Panturrilha em pé máquina':'Gastrocnêmio medial e lateral, além do sóleo.',
+ 'Cadeira abdutora':'Glúteos médio e mínimo; tensor da fáscia lata.'
+};
+for(const [n,v] of Object.entries(enfasesExistentes)) movimentos[n].enfase=v;
+function equipamento(n) {
+ if(movimentos[n].equipamento) return movimentos[n].equipamento;
+ if(/polia|puxada|corda/.test(n.toLowerCase()))return 'Polia';
+ if(/máquina|cadeira|mesa flexora|leg press|remada sentada|panturrilha sentada/.test(n.toLowerCase()))return 'Máquina';
+ if(/halter|rosca martelo|elevação lateral/.test(n.toLowerCase()))return 'Halteres';
+ if(/elástico/.test(n.toLowerCase()))return 'Elástico';
+ return 'Banco, colchonete ou apoio';
+}
+const complementosPPL = [
+ ['Supino inclinado máquina','Supino declinado máquina','Tríceps acima da cabeça na polia','Rotação externa na polia leve','Rotação interna na polia leve'],
+ ['Face pull na polia','Encolhimento com halteres','Elevação em Y no banco inclinado','Rosca Scott máquina','Rosca inclinada com halteres','Flexão de punho com halter','Extensão de punho com halter','Pallof press na polia'],
+ ['Cadeira extensora','Cadeira adutora','Cadeira abdutora','Panturrilha sentada','Panturrilha em pé máquina','Elevação de ponta dos pés com apoio','Elevação pélvica máquina','Prancha lateral com joelhos apoiados']
+];
+const alimentosRyota = [
+ ['Carboidratos','Arroz, aveia, milho, pão, mandioca, batata, frutas','Fornecem energia para o dia e a atividade.'],
+ ['Proteínas','Feijão, lentilha, grão-de-bico, ovo, peixe, frango, tofu, leite e iogurte','Participam do crescimento e da manutenção dos tecidos.'],
+ ['Gorduras','Azeite, abacate, sementes, amendoim e castanhas','Ajudam na absorção de vitaminas e fornecem energia.'],
+ ['Fibras','Feijão, frutas, legumes, verduras e cereais integrais','Ajudam no funcionamento intestinal.'],
+ ['Ferro','Feijões, lentilhas, carnes e verduras verde-escuras','Importante para o transporte de oxigênio. Frutas com vitamina C acompanham bem as fontes vegetais.'],
+ ['Cálcio','Leite, iogurte, queijo, tofu com cálcio e alimentos fortificados','Importante para ossos e dentes em crescimento.'],
+ ['Vitaminas e minerais','Frutas, verduras, legumes, leguminosas e alimentos variados','Participam de muitas funções do organismo.'],
+ ['Hidratação','Água, frutas e refeições habituais','Tenha água disponível e faça pausas para beber.']
+];
+const receitasRyota = [
+ ['Café da manhã','Omelete e pão','Prepare o ovo em frigideira; sirva com pão e uma fruta.','Sem carne'],
+ ['Café da manhã','Aveia com banana e iogurte','Misture aveia, banana e iogurte natural; use canela se gostar.','Sem carne'],
+ ['Café da manhã','Cuscuz com queijo e fruta','Prepare o cuscuz no vapor e acompanhe com queijo e fruta.','Sem carne'],
+ ['Café da manhã','Tapioca com ovo','Prepare a tapioca na frigideira e recheie com ovo mexido.','Sem carne'],
+ ['Almoço','Arroz, feijão e frango','Sirva arroz, feijão, frango bem cozido e legumes variados.','Com carne'],
+ ['Almoço','Lentilha com arroz e abóbora','Cozinhe lentilha e abóbora; sirva com arroz e folhas.','Vegetal'],
+ ['Almoço','Peixe com batata e legumes','Asse o peixe até cozinhar completamente; acompanhe batata e legumes.','Com carne'],
+ ['Almoço','Macarrão com grão-de-bico','Misture massa cozida, tomate, grão-de-bico e temperos.','Vegetal'],
+ ['Lanche','Sanduíche de queijo e tomate','Monte com pão, queijo e tomate higienizado.','Sem carne'],
+ ['Lanche','Fruta com iogurte','Combine fruta da estação e iogurte.','Sem carne'],
+ ['Lanche','Pão com pasta de grão-de-bico','Amasse grão-de-bico cozido com limão e azeite; sirva no pão.','Vegetal'],
+ ['Lanche','Vitamina de banana','Bata banana com leite ou bebida vegetal fortificada e aveia.','Sem carne'],
+ ['Jantar','Mandioca com ovo e couve','Cozinhe a mandioca até ficar macia; sirva com ovo e couve refogada.','Sem carne'],
+ ['Jantar','Sopa de feijão e legumes','Cozinhe os legumes com feijão e temperos; sirva com pão se desejar.','Vegetal'],
+ ['Jantar','Arroz com tofu e vegetais','Doure o tofu, acrescente vegetais e sirva com arroz.','Vegetal'],
+ ['Jantar','Sanduíche de frango','Use frango cozido desfiado, pão e vegetais higienizados.','Com carne'],
+ ['Antes/depois do treino','Banana e pão com queijo','Opção familiar para encaixar na rotina conforme fome e tolerância.','Sem carne'],
+ ['Antes/depois do treino','Refeição de arroz e feijão','A refeição habitual pode incluir legumes e ovo ou outra proteína.','Sem carne'],
+ ['Antes/depois do treino','Iogurte, fruta e aveia','Misture os ingredientes e consuma conforme sua rotina.','Sem carne'],
+ ['Antes/depois do treino','Pão com pasta de feijão','Amasse feijão cozido, tempere e sirva com pão.','Vegetal']
+];
