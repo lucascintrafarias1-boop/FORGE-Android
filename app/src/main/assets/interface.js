@@ -55,11 +55,16 @@ function home() {
     return '<div class="week-day'+(isToday?' today':'')+(count?' trained':'')+'" aria-label="'+weekdays[n]+', '+key.slice(8)+(isToday?', hoje':'')+', '+count+' sessões"><span>'+weekdays[n]+'</span><b>'+key.slice(8)+'</b><i>'+(count?icon('check'):'')+'</i></div>';
   }).join('');
   return '<div class="dateline">'+dateLabel(localDate(),{weekday:'long',day:'numeric',month:'long'})+'</div>'+heading(state.name?'Olá, '+esc(state.name)+'.':'Seu painel')+
-    '<article class="hero"><div class="hero-body"><span class="hero-label">'+(draft?'Em andamento':'Próxima sessão')+' <i></i> Ficha '+esc(p[0])+'</span><h2>'+esc(planName(i))+'</h2><p>'+p.slice(1).length+' exercícios <span>·</span> '+(same(p,fichas[i])?'Corpo inteiro':'Seu treino')+'</p>'+
+    '<article class="hero"><div class="hero-body"><span class="hero-label">'+(draft?'Em andamento':'Próxima sessão')+' <i></i> Ficha '+esc(p[0])+'</span><h2>'+esc(planName(i))+'</h2><p>'+p.slice(1).length+' exercícios <span>·</span> '+(activeModel()?esc(activeModel().nome):'Seu treino')+'</p>'+
     button(draft?'Continuar treino':'Abrir treino','next','primary','arrow')+'</div></article>'+
     section('Sua semana','<span class="meta">'+dateLabel(dates[0])+' – '+dateLabel(dates[6])+'</span>')+
     '<article class="week-card"><div class="week">'+week+'</div><div class="week-foot"><span class="dot"></span>'+total+' '+(total===1?'sessão registrada':'sessões registradas')+'</div></article>'+
     section('Acesso rápido')+'<div class="quick-grid">'+link('Biblioteca','Exercícios','book')+link('Rotina','Rotina','routine')+'</div>';
+}
+function modelPicker() {
+  const active = activeModel();
+  const choices = modelosTreino.concat(state.customPlan ? [{id:'custom',nome:'Minha ficha salva',descricao:'Restaure sua última ficha personalizada.',plan:state.customPlan}] : []);
+  return '<details class="panel"><summary>Modelos de treino · '+esc(active ? active.nome : 'Personalizado')+'</summary><p>Escolha apenas um modelo por vez. As três fichas são alternativas ao treino atual, não sessões adicionais.</p>'+choices.map(m=>'<div class="logline"><h3>'+esc(m.nome)+'</h3><p>'+esc(m.descricao)+'</p><small>'+m.plan.map(p=>esc(p[0])+' · '+(p.length-1)+' exercícios').join(' / ')+'</small><div style="margin-top:8px"><button class="secondary" data-model="'+m.id+'" '+(same(state.plan,m.plan)?'disabled':'')+'>'+ (same(state.plan,m.plan)?'Modelo ativo':'Usar modelo')+'</button></div></div>').join('')+'<p><small>Referências: PureGym, Tua Saúde e ACE (organização dos movimentos); AAP e AOSSM (técnica, supervisão e recuperação). Modelos adaptáveis, não prescrição individual.</small></p></details>';
 }
 function workout() {
   const p = state.plan[day], d = state.draft[day] || {};
@@ -77,8 +82,8 @@ function workout() {
       (last?'<small class="last">Último registro · '+[last.kg?esc(last.kg)+' kg':'',last.r?esc(last.r)+' '+metric:'',last.b?esc(last.b)+' '+metric:''].filter(Boolean).join(' / ')+'</small>':'')+
       '<div class="metrics">'+fields+'</div><details'+(a.note?' open':'')+'><summary>Observação</summary><input data-item="'+i+'" data-key="note" aria-label="Observação de '+esc(name)+'" value="'+esc(a.note)+'"></details></article>';
   }).join('');
-  return heading('Ficha de treino')+'<div class="segments">'+selector+'</div>'+
-    '<article class="panel accent"><div class="eyebrow">Ficha '+esc(p[0])+'</div><h2>'+esc(planName(day))+'</h2><p>'+esc(unique.join(' · '))+'</p><details><summary>Como usar a ficha</summary><p>Alterne as fichas com pelo menos um dia de descanso entre sessões de corpo inteiro. Comece com 5 a 10 minutos de movimento leve. Aprenda a técnica com um instrutor.</p><p>Como referência inicial, use 1 ou 2 séries de 8 a 12 repetições confortáveis. Para isometrias, registre o tempo confortável em segundos. Pare se o movimento causar dor.</p></details></article>'+
+  return heading('Ficha de treino')+modelPicker()+'<div class="segments">'+selector+'</div>'+
+    '<article class="panel accent"><div class="eyebrow">Ficha '+esc(p[0])+'</div><h2>'+esc(planName(day))+'</h2><p>'+esc(unique.join(' · '))+'</p><details><summary>Como usar a ficha</summary><p>Escolha até duas ou três sessões de força por semana, em dias não consecutivos. Alterne as fichas do modelo escolhido, sem acumular sessões perdidas. O descanso faz parte do treino. Comece com 5 a 10 minutos de movimento leve. Aprenda a técnica com um instrutor.</p><p>Como referência inicial, use 1 ou 2 séries de 8 a 12 repetições confortáveis. Para isometrias, registre o tempo confortável em segundos. Pare se o movimento causar dor.</p></details></article>'+
     '<div class="session-meta"><label>Data da sessão<input type="date" id="session-date" max="'+localDate()+'" value="'+esc(d.date || localDate())+'"></label><div><span>Descanso</span><div class="rest-choices">'+[60,90,120].map(n=>'<button data-rest="'+n+'">'+n+' s</button>').join('')+'</div></div></div>'+
     section('Exercícios','<span class="meta" id="count">'+done+' de '+names.length+' concluídos</span>')+exercises+
     button('Salvar sessão','record','primary wide','check')+link('Biblioteca','Consultar biblioteca','book');
@@ -117,7 +122,7 @@ function routinePage() {
 function settings() {
   return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
     button('Salvar fichas','savePlan','primary','check')+' '+button('Usar ficha de corpo inteiro','resetPlan')+
-    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.0</small>';
+    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.1</small>';
 }
 function render() {
   $('settings').innerHTML = icon('settings');
@@ -145,7 +150,7 @@ function record() {
   if (save()) { tick(); go('Histórico'); toast('Sessão salva.'); }
 }
 function changePlan(plan) {
-  if (same(plan,state.plan)) { toast('As fichas já estão atualizadas.'); return; }
+  if (same(plan,state.plan)) { toast('As fichas já estão atualizadas.'); return false; }
   const draft = {};
   // Reassocie séries pelo movimento mesmo quando o usuário reordenar a ficha.
   plan.forEach((p,dayIndex)=>{
@@ -159,8 +164,8 @@ function changePlan(plan) {
     });
     if (Object.keys(match).length || (old.date && same(before,p))) { if (old.date) match.date=old.date; draft[dayIndex]=match; }
   });
-  if (Object.keys(state.draft).length && !confirm('Aplicar a mudança? Os rascunhos dos exercícios removidos serão descartados.')) return;
-  state.plan=plan; state.draft=draft; day=nextPlan(); save(); render(); toast('Fichas atualizadas.');
+  if (Object.keys(state.draft).length && !confirm('Aplicar a mudança? Os rascunhos dos exercícios removidos serão descartados.')) return false;
+  state.plan=plan; state.draft=draft; day=nextPlan(); save(); render(); toast('Fichas atualizadas.'); return true;
 }
 function backup() {
   const json=JSON.stringify(state);
@@ -201,6 +206,16 @@ function tick() {
 document.addEventListener('click', event=>{
   const el=event.target.closest('button'); if (!el) return;
   const a=el.dataset;
+  if (a.model) {
+    const model = a.model==='custom' ? {nome:'Minha ficha salva',plan:state.customPlan} : modelosTreino.find(m=>m.id===a.model);
+    if (!model || !model.plan || same(state.plan,model.plan)) return;
+    if (!confirm('Trocar para '+model.nome+'? O histórico e o diário serão mantidos.')) return;
+    const previousCustom=state.customPlan;
+    if (!activeModel()) state.customPlan=copy(state.plan);
+    if (!changePlan(copy(model.plan))) state.customPlan=previousCustom;
+    else { save(); render(); }
+    return;
+  }
   if (a.go) { go(a.go); return; }
   if (a.day!==undefined) { day=Number(a.day); render(); return; }
   if (a.rest) { state.timerEnd=Date.now()+Number(a.rest)*1000; save(); tick(); return; }
@@ -217,7 +232,7 @@ document.addEventListener('click', event=>{
     case 'cancelMeal': editMeal=-1; render(); break;
     case 'useIdea': $('meal-note').value=[$('meal-note').value.trim(),ideias[mealType][0]].filter(Boolean).join(' · ').slice(0,1000); $('meal-note').focus(); break;
     case 'backup': backup(); break;
-    case 'resetPlan': if (confirm('Usar as três fichas de corpo inteiro desta versão?')) changePlan(copy(fichas)); break;
+    case 'resetPlan': if (confirm('Usar as três fichas de corpo inteiro desta versão?')) { const previousCustom=state.customPlan; if (!activeModel()) state.customPlan=copy(state.plan); if (!changePlan(copy(fichas))) state.customPlan=previousCustom; } break;
     case 'savePlan': {
       const plan=state.plan.map((p,i)=>[p[0],...$('plan-'+i).value.split('\n').map(x=>x.trim()).filter(Boolean)]);
       if (plan.some(p=>p.length<2)) toast('Inclua pelo menos um exercício em cada ficha.'); else changePlan(plan); break;
