@@ -52,3 +52,36 @@ const ideias = [
   ['Mandioca, lentilha, ovo e couve', 'Use os legumes disponíveis ou aproveite as preparações do almoço.'],
   ['Pão com pasta de feijão e tomate', 'Combine preparações que você goste conforme a fome e os costumes de casa.']
 ];
+
+
+/* Modelos originais inspirados na divisão por padrões de movimento:
+   PureGym (guia PPL), Tua Saúde (opções em casa/academia) e ACE (split routines).
+   Frequência, supervisão e recuperação adaptadas às orientações AAP e AOSSM. */
+movimento('Supino com halteres no chão', 'Peito · Tríceps · Ombros', 'Use halteres leves com orientação. Deite com os pés apoiados, cotovelos confortáveis e controle a descida até o chão.');
+movimento('Remada com halter apoiada', 'Costas · Trapézio · Bíceps · Antebraços', 'Apoie uma mão em um banco firme, mantenha o tronco estável e leve o cotovelo para trás.', 'rep.', true);
+movimento('Crucifixo inverso com halteres', 'Ombros posteriores · Trapézio · Costas', 'Use carga leve, mantenha o tronco estável e abra os braços sem elevar os ombros.');
+movimento('Rosca com elástico', 'Bíceps · Antebraços', 'Com elástico em bom estado sob os pés, dobre os cotovelos devagar e controle a volta.');
+movimento('Remada com elástico', 'Costas · Trapézio · Bíceps · Antebraços', 'Sente com o tronco estável e use um elástico em bom estado, adequadamente fixado com orientação. Puxe com controle.');
+movimento('Panturrilha em pé com apoio', 'Panturrilhas', 'Segure um apoio firme, eleve os calcanhares devagar e volte ao chão.');
+movimento('Ponte com calcanhares apoiados', 'Posteriores de coxa · Glúteos', 'Deite de costas com os calcanhares no chão. Eleve o quadril confortavelmente, sem arquear a lombar.');
+movimento('Desenvolvimento com halteres sentado', 'Ombros · Tríceps', 'Com encosto e pés apoiados, use halteres leves e eleve os braços dentro de uma amplitude confortável.');
+movimento('Flexão na parede', 'Peito · Tríceps · Ombros', 'Apoie as mãos na parede firme, flexione os cotovelos e retorne sem perder o alinhamento.');
+const modelosTreino = [
+  {id:'full',nome:'Corpo inteiro',descricao:'As três fichas originais de força, controle e equilíbrio.',plan:fichas,names:nomesFichas},
+  {id:'ppl-maquinas',nome:'PPL · Máquinas',descricao:'Academia: movimentos guiados e apoio para aprender a técnica.',plan:[
+    ['Push','Supino máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia'],
+    ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca martelo','Bird dog'],
+    ['Legs','Leg press','Mesa flexora','Elevação pélvica','Panturrilha sentada','Dead bug']
+  ]},
+  {id:'ppl-misto',nome:'PPL · Academia mista',descricao:'Combina máquinas, halteres leves e peso corporal.',plan:[
+    ['Push','Supino inclinado máquina','Flexão inclinada','Elevação lateral','Tríceps corda'],
+    ['Pull','Puxada neutra','Remada com halter apoiada','Crucifixo inverso máquina','Rosca direta com halteres','Bird dog'],
+    ['Legs','Agachamento ao banco','Cadeira flexora','Subida no degrau','Panturrilha em pé máquina','Prancha lateral com joelhos apoiados']
+  ]},
+  {id:'ppl-casa',nome:'PPL · Casa',descricao:'Opções com halteres leves, elástico e apoios firmes, com orientação.',plan:[
+    ['Push','Flexão na parede','Supino com halteres no chão','Desenvolvimento com halteres sentado','Elevação lateral'],
+    ['Pull','Remada com halter apoiada','Remada com elástico','Crucifixo inverso com halteres','Rosca com elástico','Bird dog'],
+    ['Legs','Agachamento ao banco','Ponte com calcanhares apoiados','Abdução de quadril deitado','Panturrilha em pé com apoio','Dead bug']
+  ]}
+];
+const nomesPPL = ['Peito, ombros e tríceps','Costas, bíceps e estabilização','Pernas, glúteos e core'];
