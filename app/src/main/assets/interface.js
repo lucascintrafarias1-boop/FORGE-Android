@@ -18,6 +18,7 @@ const paths = {
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
 const tabs = {'Início':'home','Treino':'train','Nutrição':'food','Histórico':'history'};
 let page = 'Início', day = nextPlan(), foodDate = localDate(), mealType = 0, editMeal = -1;
+let builderPlan=null, builderDay=0, builderSearch='', builderGroup='', foodFilter='', foodPreference='';
 let search = '', group = '', toastHandle, previous = 'Início', lastDate = localDate();
 function info(name) { return movimentos[name] || {grupos:['Personalizado'], dica:'Combine a execução e as séries com seu instrutor.', unidade:'rep.', porLado:false}; }
 function dateLabel(key, options) {
@@ -36,11 +37,12 @@ function go(target) {
   if (page === target) return;
   previous = page; page = target;
   if (target === 'Nutrição') { foodDate = localDate(); editMeal = -1; }
+  if(target==='Montador'){ builderPlan=copy(state.plan); builderDay=0; builderSearch=''; builderGroup=''; }
   render(); window.scrollTo(0,0); $('view').focus({preventScroll:true});
 }
 function back() {
   if (page === 'Início') return false;
-  const target = ['Ajustes','Biblioteca','Rotina'].includes(page) && tabs[previous] ? previous : 'Início';
+  const target = ['Ajustes','Biblioteca','Rotina','Montador'].includes(page) && tabs[previous] ? previous : 'Início';
   go(target); return true;
 }
 window.ryotaBack = back;
@@ -78,25 +80,55 @@ function workout() {
     const metric = m.unidade + (m.porLado?' por lado':'');
     const fields = ['kg','r','b'].map((k,j) => '<label>'+['Carga (kg)','Série 1 ('+metric+')','Série 2 ('+metric+')'][j]+'<input type="number" inputmode="'+(j?'numeric':'decimal')+'" min="0" step="'+(j?'1':'any')+'" data-item="'+i+'" data-key="'+k+'" value="'+esc(a[k])+'" placeholder="–"></label>').join('');
     return '<article class="exercise"><div class="exercise-top"><b class="index">'+String(i+1).padStart(2,'0')+'</b><div><div class="eyebrow">'+esc(m.grupos[0])+'</div><h3>'+esc(name)+'</h3></div><label class="done"><input type="checkbox" data-item="'+i+'" data-key="done" '+(a.done?'checked':'')+' aria-label="Concluir '+esc(name)+'"><span>'+icon('check')+'</span></label></div>'+
-      '<details><summary>Execução e músculos</summary><p>'+esc(m.dica)+'</p><small>'+esc(m.grupos.join(' · '))+'</small></details>'+
+      '<details><summary>Execução e músculos</summary><p>'+esc(m.dica)+'</p><small>'+esc(m.grupos.join(' · '))+'</small>'+(m.enfase?'<p><small>'+esc(m.enfase)+'</small></p>':'')+'</details>'+
       (last?'<small class="last">Último registro · '+[last.kg?esc(last.kg)+' kg':'',last.r?esc(last.r)+' '+metric:'',last.b?esc(last.b)+' '+metric:''].filter(Boolean).join(' / ')+'</small>':'')+
       '<div class="metrics">'+fields+'</div><details'+(a.note?' open':'')+'><summary>Observação</summary><input data-item="'+i+'" data-key="note" aria-label="Observação de '+esc(name)+'" value="'+esc(a.note)+'"></details></article>';
   }).join('');
-  return heading('Ficha de treino')+modelPicker()+'<div class="segments">'+selector+'</div>'+
+  return heading('Ficha de treino')+modelPicker()+link('Montador','Montar minha ficha','plus')+'<div class="segments">'+selector+'</div>'+
     '<article class="panel accent"><div class="eyebrow">Ficha '+esc(p[0])+'</div><h2>'+esc(planName(day))+'</h2><p>'+esc(unique.join(' · '))+'</p><details><summary>Como usar a ficha</summary><p>Escolha até duas ou três sessões de força por semana, em dias não consecutivos. Alterne as fichas do modelo escolhido, sem acumular sessões perdidas. O descanso faz parte do treino. Comece com 5 a 10 minutos de movimento leve. Aprenda a técnica com um instrutor.</p><p>Como referência inicial, use 1 ou 2 séries de 8 a 12 repetições confortáveis. Para isometrias, registre o tempo confortável em segundos. Pare se o movimento causar dor.</p></details></article>'+
     '<div class="session-meta"><label>Data da sessão<input type="date" id="session-date" max="'+localDate()+'" value="'+esc(d.date || localDate())+'"></label><div><span>Descanso</span><div class="rest-choices">'+[60,90,120].map(n=>'<button data-rest="'+n+'">'+n+' s</button>').join('')+'</div></div></div>'+
+    (activeModel() && activeModel().id.startsWith('ppl-') ? '<details class="panel"><summary>Variações e cobertura muscular</summary><p>Alternativas para trocar movimentos com seu instrutor. Não são séries nem exercícios obrigatórios adicionais.</p><p>'+complementosPPL[day].map(esc).join(' · ')+'</p>'+link('Montador','Personalizar a ficha','plus')+'</details>':'')+
     section('Exercícios','<span class="meta" id="count">'+done+' de '+names.length+' concluídos</span>')+exercises+
     button('Salvar sessão','record','primary wide','check')+link('Biblioteca','Consultar biblioteca','book');
 }
+const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const gruposBiblioteca = () => Array.from(new Set(Object.values(movimentos).flatMap(x=>x.grupos))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const catalogoAcademia = () => Object.entries(movimentos).filter(([n])=>!['Flexão na parede','Rosca com elástico','Remada com elástico','Supino com halteres no chão','Ponte com calcanhares apoiados'].includes(n));
+function matchesMovimento(n,m,q,g) {
+ return (!g || m.grupos.includes(g)) && fold([n,m.grupos.join(' '),m.enfase||'',m.grupos.map(x=>atlas[x]||'').join(' '),equipamento(n)].join(' ')).includes(fold(q));
+}
 function catalog() {
-  const groups = Array.from(new Set([].concat(...Object.values(movimentos).map(x=>x.grupos)))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  return heading('Exercícios','Consulte a execução e os músculos envolvidos em cada movimento.')+
-    '<div class="searchbox">'+icon('search')+'<input id="search" aria-label="Buscar movimento" placeholder="Buscar exercício ou músculo" value="'+esc(search)+'"></div><label class="filter">Grupo muscular<select id="group"><option value="">Todos os grupos</option>'+groups.map(g=>'<option'+(group===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="results"></div>';
+ return heading('Exercícios','Biblioteca de academia · busca por movimento, grupo, porção muscular ou equipamento.')+
+ link('Montador','Montar minha ficha','plus')+
+ '<div class="searchbox">'+icon('search')+'<input id="search" aria-label="Buscar movimento" placeholder="Ex.: tríceps, sóleo, polia" value="'+esc(search)+'"></div><label class="filter">Grupo muscular<select id="group"><option value="">Todos os grupos</option>'+gruposBiblioteca().map(g=>'<option'+(group===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="results"></div>'+
+ '<details class="panel"><summary>Atlas muscular completo</summary><p>Um exercício pode enfatizar uma região, mas nenhuma variação garante isolamento de uma cabeça muscular. Nem toda região precisa de um exercício separado.</p>'+Object.entries(atlas).map(([g,d])=>'<div class="logline"><h3>'+esc(g)+'</h3><p>'+esc(d)+'</p></div>').join('')+'</details>';
 }
 function listResults() {
-  const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const matches = Object.entries(movimentos).filter(([n,m]) => (!group || m.grupos.includes(group)) && fold(n+' '+m.grupos.join(' ')).includes(fold(search)));
-  $('results').innerHTML = '<small>'+matches.length+' movimentos</small>'+matches.map(([n,m])=>'<details class="panel"><summary>'+esc(n)+'</summary><p>'+esc(m.dica)+'</p><small>'+esc(m.grupos.join(' · '))+'</small></details>').join('')+(matches.length?'':'<p>Tente outro termo ou grupo muscular.</p>');
+ const matches=catalogoAcademia().filter(([n,m])=>matchesMovimento(n,m,search,group));
+ $('results').innerHTML='<small>'+matches.length+' movimentos</small>'+matches.map(([n,m])=>'<details class="panel"><summary>'+esc(n)+'</summary><p>'+esc(m.dica)+'</p><small>'+esc(equipamento(n)+' · '+m.grupos.join(' · '))+'</small>'+(m.enfase?'<p>'+esc(m.enfase)+'</p>':'')+'</details>').join('')+(matches.length?'':'<p>Tente outro termo ou grupo muscular.</p>');
+}
+function builder() {
+ const p=builderPlan[builderDay];
+ return heading('Montador de fichas','Escolha movimentos da biblioteca, organize sua ficha e revise com seu instrutor.')+
+ '<article class="panel"><div class="segments">'+builderPlan.map((x,i)=>'<button data-builder-day="'+i+'" aria-pressed="'+(i===builderDay)+'">'+esc(x[0])+'</button>').join('')+'</div><label>Nome da ficha<input id="builder-name" maxlength="40" value="'+esc(p[0])+'"></label><div id="builder-items"></div>'+button('Salvar minha ficha','builderSave','primary wide','check')+button('Começar PPL vazio','builderEmpty','secondary')+'</article>'+
+ '<article class="panel"><h2>Adicionar exercícios</h2><label>Pesquisar<input id="builder-search" value="'+esc(builderSearch)+'" placeholder="Movimento, músculo ou equipamento"></label><label>Grupo<select id="builder-group"><option value="">Todos</option>'+gruposBiblioteca().map(g=>'<option'+(builderGroup===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><div id="builder-results"></div></article>';
+}
+function drawBuilder() {
+ const p=builderPlan[builderDay];
+ $('builder-items').innerHTML=p.slice(1).map((n,i)=>'<div class="logline"><b>'+esc(n)+'</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="secondary" data-builder-move="'+i+':-1" '+(!i?'disabled':'')+' aria-label="Subir '+esc(n)+'">↑</button><button class="secondary" data-builder-move="'+i+':1" '+(i===p.length-2?'disabled':'')+' aria-label="Descer '+esc(n)+'">↓</button><button class="secondary" data-builder-remove="'+i+'" aria-label="Remover '+esc(n)+'">Remover</button></div></div>').join('') || '<p>Nenhum exercício nesta ficha.</p>';
+ $('builder-results').innerHTML=catalogoAcademia().filter(([n,m])=>matchesMovimento(n,m,builderSearch,builderGroup)).map(([n,m])=>'<div class="logline"><b>'+esc(n)+'</b><p><small>'+esc(equipamento(n)+' · '+m.grupos.join(' · '))+'</small></p><button class="secondary" data-builder-add="'+esc(n)+'" '+(p.includes(n)||p.length>=7?'disabled':'')+'>'+(p.includes(n)?'Adicionado':p.length>=7?'Ficha completa':'Adicionar')+'</button></div>').join('') || '<p>Nenhum movimento encontrado.</p>';
+}
+function nutritionLibrary() {
+ return section('Biblioteca de nutrição')+
+ '<details class="panel"><summary>Guia de nutrientes e alimentos</summary>'+alimentosRyota.map(([n,a,d])=>'<div class="logline"><h3>'+esc(n)+'</h3><p>'+esc(a)+'</p><small>'+esc(d)+'</small></div>').join('')+'</details>'+
+ '<article class="panel"><h2>Receitas e combinações</h2><label>Tipo de refeição<select id="recipe-filter"><option value="">Todas</option>'+[...refeicoes.slice(0,4),'Antes/depois do treino'].map(x=>'<option'+(foodFilter===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Preferência<select id="recipe-preference"><option value="">Todas</option>'+['Sem carne','Vegetal','Com carne'].map(x=>'<option'+(foodPreference===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><div id="recipe-results"></div></article>'+
+ '<details class="panel"><summary>Saúde, medidas e IMC</summary><p>O IMC é uma relação matemática entre peso e altura, não uma medida direta de gordura, força ou saúde. Para crianças e adolescentes, a interpretação depende da idade, do sexo e das curvas de crescimento e deve ser feita por profissional de saúde. Medidas não definem metas alimentares.</p><p>Para adultos a partir de 20 anos, esta calculadora é opcional e apenas informativa. Nenhum dado é salvo e o resultado não modifica as sugestões de refeições.</p><form id="bmi-form"><label>Faixa etária<select id="bmi-age"><option value="">Selecione</option><option value="young">Menos de 20 anos</option><option value="adult">20 anos ou mais</option></select></label><div id="bmi-fields" hidden><label>Altura (cm)<input id="bmi-height" type="number" min="100" max="250" step="0.1" inputmode="decimal"></label><label>Peso (kg)<input id="bmi-weight" type="number" min="25" max="350" step="0.1" inputmode="decimal"></label><button class="secondary" type="submit">Calcular IMC informativo</button></div><p id="bmi-result" aria-live="polite"></p></form></details>'+
+ '<details class="panel"><summary>Organização e recuperação</summary><p>Refeições regulares, água disponível, sono e descanso ajudam no cotidiano. Coma de acordo com a fome, preferências e disponibilidade; não é necessário seguir metas de calorias ou compensar refeições com exercício.</p><p>Adapte os exemplos a alergias, intolerâncias e recomendações de saúde individuais. Procure um nutricionista para orientação pessoal.</p></details>'+
+ '<details class="panel"><summary>Referências</summary><p>Ministério da Saúde: Guia Alimentar para a População Brasileira e orientações de saúde de adolescentes. CDC: interpretação do IMC por idade. ACE: biblioteca de exercícios. AAP: treinamento de resistência para jovens.</p></details>';
+}
+function drawRecipes() {
+ const matches=receitasRyota.filter(([t,n,d,p])=>(!foodFilter||t===foodFilter)&&(!foodPreference||p===foodPreference||(foodPreference==='Sem carne'&&p==='Vegetal')));
+ $('recipe-results').innerHTML='<small>'+matches.length+' ideias</small>'+matches.map(([t,n,d,p])=>'<details class="logline"><summary>'+esc(n)+'</summary><small>'+esc(t+' · '+p)+'</small><p>'+esc(d)+'</p></details>').join('')+(matches.length?'':'<p>Não há ideias com esses filtros.</p>');
 }
 function food() {
   const meals = state.meals[foodDate] || [], m = meals[editMeal];
@@ -105,7 +137,7 @@ function food() {
     section('Diário alimentar')+'<label>Data do diário<input id="food-date" type="date" max="'+localDate()+'" value="'+foodDate+'"></label>'+
     '<article class="panel"><form id="meal-form"><h3>'+(m?'Editar refeição':'Registrar refeição')+'</h3><label>Refeição<select id="meal-type">'+refeicoes.map((r,i)=>'<option value="'+i+'"'+(mealType===i?' selected':'')+'>'+r+'</option>').join('')+'</select></label><div class="idea" id="idea"></div><label>O que você comeu?<textarea id="meal-note" required maxlength="1000" placeholder="Ex.: pão com ovo e uma banana">'+esc(m && m.note)+'</textarea></label><button class="primary" type="submit">'+icon('check')+(m?'Salvar alteração':'Registrar refeição')+'</button>'+(m?button('Cancelar','cancelMeal','textbutton'):'')+'</form></article>'+
     (meals.length?section('Registros do dia')+meals.map((x,i)=>'<article class="panel"><div class="row-title"><h3>'+esc(refeicoes[x.type])+'</h3><div><button class="icon-button" data-edit="'+i+'" aria-label="Editar refeição">'+icon('edit')+'</button><button class="icon-button" data-remove="'+i+'" aria-label="Excluir refeição">'+icon('close')+'</button></div></div><p class="user-note">'+esc(x.note)+'</p></article>').join(''):'<p class="muted">Ainda não há refeições registradas nesta data.</p>')+
-    section('Em torno do treino')+'<details class="panel"><summary>Antes e depois</summary><p>Antes, escolha algo que você já tolera bem, como uma fruta ou um sanduíche. Depois, a próxima refeição habitual pode incluir arroz, feijão, legumes e ovo, por exemplo.</p></details><details class="panel"><summary>Água e rotina</summary><p>Deixe água ao alcance e faça pausas para beber, especialmente no calor. As ideias do diário podem ser adaptadas a preferências, alergias e orientações individuais.</p></details><details class="panel"><summary>Sobre o conteúdo</summary><p>Referência de alimentação: Ministério da Saúde, Guia Alimentar para a População Brasileira e fascículo sobre a adolescência. As receitas são sugestões para variar o dia.</p></details>';
+    nutritionLibrary()+section('Em torno do treino')+'<details class="panel"><summary>Antes e depois</summary><p>Antes, escolha algo que você já tolera bem, como uma fruta ou um sanduíche. Depois, a próxima refeição habitual pode incluir arroz, feijão, legumes e ovo, por exemplo.</p></details><details class="panel"><summary>Água e rotina</summary><p>Deixe água ao alcance e faça pausas para beber, especialmente no calor. As ideias do diário podem ser adaptadas a preferências, alergias e orientações individuais.</p></details><details class="panel"><summary>Sobre o conteúdo</summary><p>Referência de alimentação: Ministério da Saúde, Guia Alimentar para a População Brasileira e fascículo sobre a adolescência. As receitas são sugestões para variar o dia.</p></details>';
 }
 function drawIdea() {
   const idea = ideias[mealType];
@@ -120,17 +152,18 @@ function routinePage() {
   return heading('Rotina',dateLabel(localDate(),{weekday:'long',day:'numeric',month:'long'}))+'<article class="panel"><h2>Checklist de hoje</h2>'+habitos.map((h,i)=>'<label class="checkrow"><input type="checkbox" data-habit="'+i+'" '+(checks[i]?'checked':'')+'>'+h+'</label>').join('')+'</article><article class="panel"><label>Anotações pessoais<textarea id="notes" placeholder="O que você quer lembrar?">'+esc(state.notes)+'</textarea></label></article>';
 }
 function settings() {
-  return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
+  return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+link('Montador','Abrir montador de fichas','plus')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
     button('Salvar fichas','savePlan','primary','check')+' '+button('Usar ficha de corpo inteiro','resetPlan')+
-    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.2</small>';
+    section('Backup')+'<article class="panel"><p>Exporte uma cópia antes de reinstalar ou trocar de aparelho. O arquivo inclui fichas, sessões, refeições e anotações.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 7.3</small>';
 }
 function render() {
   $('settings').innerHTML = icon('settings');
   $('nav').innerHTML = Object.entries(tabs).map(([n,g])=>'<button data-go="'+n+'" '+(page===n?'aria-current="page"':'')+'>'+icon(g)+'<span>'+n+'</span></button>').join('');
-  const pages = {'Início':home,'Treino':workout,'Biblioteca':catalog,'Nutrição':food,'Histórico':historyPage,'Rotina':routinePage,'Ajustes':settings};
+  const pages = {'Início':home,'Treino':workout,'Biblioteca':catalog,'Montador':builder,'Nutrição':food,'Histórico':historyPage,'Rotina':routinePage,'Ajustes':settings};
   $('view').innerHTML = (!tabs[page]?button('Voltar','back','textbutton','back'):'')+pages[page]();
   if (page==='Biblioteca') listResults();
-  if (page==='Nutrição') drawIdea();
+  if (page==='Nutrição') { drawIdea(); drawRecipes(); }
+  if (page==='Montador') drawBuilder();
 }
 function record() {
   const d = state.draft[day] || {}, p = state.plan[day], date = $('session-date').value;
@@ -206,6 +239,10 @@ function tick() {
 document.addEventListener('click', event=>{
   const el=event.target.closest('button'); if (!el) return;
   const a=el.dataset;
+  if (a.builderDay!==undefined) { builderDay=Number(a.builderDay); render(); return; }
+  if (a.builderAdd!==undefined) { const p=builderPlan[builderDay]; if(movimentos[a.builderAdd]&&!p.includes(a.builderAdd)&&p.length<7) p.push(a.builderAdd); drawBuilder(); return; }
+  if (a.builderRemove!==undefined) { builderPlan[builderDay].splice(Number(a.builderRemove)+1,1); drawBuilder(); return; }
+  if (a.builderMove!==undefined) { const [i,d]=a.builderMove.split(':').map(Number),p=builderPlan[builderDay],j=i+d; if(j>=0&&j<p.length-1) [p[i+1],p[j+1]]=[p[j+1],p[i+1]]; drawBuilder(); return; }
   if (a.model) {
     const model = a.model==='custom' ? {nome:'Minha ficha salva',plan:state.customPlan} : modelosTreino.find(m=>m.id===a.model);
     if (!model || !model.plan || same(state.plan,model.plan)) return;
@@ -225,6 +262,11 @@ document.addEventListener('click', event=>{
     state.meals[foodDate].splice(Number(a.remove),1); editMeal=-1; save(); render(); return;
   }
   switch (a.act) {
+    case 'builderEmpty': if(confirm('Limpar a edição atual? Sua ficha ativa permanece até salvar.')) { builderPlan=[['Push'],['Pull'],['Legs']]; builderDay=0; render(); } break;
+    case 'builderSave': {
+      if(builderPlan.some(p=>!p[0].trim()||p.length<2)) { toast('Dê nome e inclua um exercício em cada ficha.'); break; }
+      if(changePlan(copy(builderPlan))) { state.customPlan=copy(state.plan); save(); go('Treino'); } break;
+    }
     case 'back': back(); break;
     case 'next': day=nextPlan(); go('Treino'); break;
     case 'record': record(); break;
@@ -245,6 +287,8 @@ document.addEventListener('input', event=>{
   if (a.item!==undefined && a.key!=='done') {
     const d=draftForDay(); (d[a.item] || (d[a.item]={}))[a.key]=el.value; save();
   } else if (el.id==='search') { search=el.value; listResults(); }
+  else if(el.id==='builder-search'){builderSearch=el.value;drawBuilder();}
+  else if(el.id==='builder-name'){builderPlan[builderDay][0]=el.value;}
   else if (el.id==='name' || el.id==='notes') { state[el.id]=el.value; save(); }
 });
 document.addEventListener('change', event=>{
@@ -257,6 +301,14 @@ document.addEventListener('change', event=>{
     const key=localDate(); (state.routine[key] || (state.routine[key]={}))[a.habit]=el.checked; save();
   } else if (el.id==='session-date') { draftForDay().date=el.value; save(); }
   else if (el.id==='group') { group=el.value; listResults(); }
+  else if(el.id==='builder-group'){builderGroup=el.value;drawBuilder();}
+  else if(el.id==='recipe-filter'){foodFilter=el.value;drawRecipes();}
+  else if(el.id==='recipe-preference'){foodPreference=el.value;drawRecipes();}
+  else if(el.id==='bmi-age'){
+    $('bmi-fields').hidden=el.value!=='adult';
+    $('bmi-height').value=''; $('bmi-weight').value='';
+    $('bmi-result').textContent=el.value==='young'?'Para essa idade, converse com um profissional sobre crescimento e alimentação.':'';
+  }
   else if (el.id==='meal-type') { mealType=Number(el.value); drawIdea(); }
   else if (el.id==='food-date') {
     if (dateOK(el.value) && el.value<=localDate()) { foodDate=el.value; editMeal=-1; render(); }
@@ -264,6 +316,13 @@ document.addEventListener('change', event=>{
   } else if (el.id==='restore') { restore(el.files[0]); el.value=''; }
 });
 document.addEventListener('submit', event=>{
+  if(event.target.id==='bmi-form'){
+    event.preventDefault();
+    if($('bmi-age').value!=='adult') return;
+    const h=Number($('bmi-height').value)/100,w=Number($('bmi-weight').value);
+    $('bmi-result').textContent=h>=1&&h<=2.5&&w>=25&&w<=350?'IMC matemático: '+(w/(h*h)).toLocaleString('pt-BR',{maximumFractionDigits:1})+' kg/m². Não é diagnóstico nem meta alimentar.':'Confira os valores informados.';
+    return;
+  }
   if (event.target.id!=='meal-form') return;
   event.preventDefault();
   const note=$('meal-note').value.trim(); if (!note) { $('meal-note').focus(); toast('Escreva uma refeição.'); return; }
