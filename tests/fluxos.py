@@ -85,6 +85,24 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.get_by_text('Modelos de treino',exact=False).first.click()
     page.locator('[data-model="custom"]').click()
     assert page.evaluate("state.plan[0][0]==='X' && state.logs.length===1")
+    nav('Treino')
+    page.get_by_text('Montar minha ficha',exact=True).click()
+    click('builderEmpty')
+    for index, name in enumerate(['Supino máquina','Remada sentada','Leg press']):
+        page.locator('[data-builder-day="'+str(index)+'"]').click()
+        page.locator('#builder-search').fill(name)
+        page.locator('[data-builder-add="'+name+'"]').click()
+    click('builderSave')
+    assert page.evaluate("state.plan.map(p=>p[1]).join(',')")=='Supino máquina,Remada sentada,Leg press'
+    nav('Nutrição')
+    page.locator('#recipe-filter').select_option('Almoço')
+    page.locator('#recipe-preference').select_option('Vegetal')
+    assert page.locator('#recipe-results details').count()==2
+    page.locator('summary').filter(has_text='Saúde, medidas e IMC').click()
+    page.locator('#bmi-age').select_option('young')
+    assert not page.locator('#bmi-fields').is_visible()
+    assert 'profissional' in page.locator('#bmi-result').inner_text()
+    assert page.evaluate("Object.keys(movimentos).length>=60 && Object.keys(atlas).length>=18")
     assert not errors,errors
     print('Fluxos de treino, cronômetro, refeições, biblioteca, rotina, backup, fichas personalizadas, migração e 3 larguras OK.')
     browser.close()
