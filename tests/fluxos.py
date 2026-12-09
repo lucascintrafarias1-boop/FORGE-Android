@@ -60,6 +60,31 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
         page.set_viewport_size({'width':width,'height':800})
         for t in ['Treino','Nutrição','Histórico','Início']:
             nav(t); assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,t)
+    nav('Treino')
+    assert page.locator('[data-model]').count()==4
+    for model in ['ppl-maquinas','ppl-misto','ppl-casa']:
+        page.get_by_text('Modelos de treino',exact=False).first.click()
+        page.locator('[data-model="'+model+'"]').click()
+        assert page.evaluate("activeModel().id")==model
+        assert page.evaluate("state.plan.map(p=>p[0]).join(',')")=='Push,Pull,Legs'
+        assert page.evaluate("state.plan.every(p=>p.slice(1).every(n=>!!movimentos[n]))")
+        for i in range(3):
+            page.locator('[data-day="'+str(i)+'"]').click()
+            assert page.locator('.exercise').count()>=4
+        page.reload()
+        nav('Treino')
+        assert page.evaluate("activeModel().id")==model
+    page.get_by_text('Modelos de treino',exact=False).first.click()
+    page.locator('[data-model="full"]').click()
+    assert page.evaluate("same(state.plan,fichas)")
+    page.evaluate("state.plan=[['X','Prancha']]; state.logs=[{date:localDate(),day:'X',items:[{name:'Prancha',r:'10'}]}]; save()")
+    page.reload(); nav('Treino')
+    page.get_by_text('Modelos de treino',exact=False).first.click()
+    page.locator('[data-model="ppl-maquinas"]').click()
+    assert page.evaluate("state.customPlan[0][0]==='X' && state.logs.length===1")
+    page.get_by_text('Modelos de treino',exact=False).first.click()
+    page.locator('[data-model="custom"]').click()
+    assert page.evaluate("state.plan[0][0]==='X' && state.logs.length===1")
     assert not errors,errors
     print('Fluxos de treino, cronômetro, refeições, biblioteca, rotina, backup, fichas personalizadas, migração e 3 larguras OK.')
     browser.close()
