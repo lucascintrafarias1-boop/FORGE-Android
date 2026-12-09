@@ -1,5 +1,5 @@
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import json
 import os
 import tempfile
@@ -43,10 +43,12 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.locator('#settings').click(); page.locator('#name').fill('Lucas')
     with page.expect_download() as download:
         click('backup')
-    f=Path(download.value.path()); data=json.loads(f.read_text());assert data['name']=='Lucas' and data['notes']=='Teste'
+    f=Path(download.value.path()); data=json.loads(f.read_text());assert data['name']=='Lucas' and data['notes']=='Teste' and data['version']==8
     custom={**data,'plan':[['X','Personalizado 1','Prancha']], 'draft':{'0':{'0':{'r':'7'}}}}
     (base/'backup-test.json').write_text(json.dumps(custom))
-    page.locator('#restore').set_input_files(str(base/'backup-test.json'));page.wait_for_function("state.plan[0][0]==='X'")
+    page.locator('#restore').set_input_files(str(base/'backup-test.json'))
+    expect(page.locator('#plan-0')).to_have_value('Personalizado 1\nPrancha')
+    assert page.evaluate("state.plan[0][0]==='X'")
     nav('Treino'); assert page.locator('[data-item="0"][data-key="r"]').input_value()=='7'
     page.locator('#settings').click(); page.locator('summary').first.click(); page.locator('#plan-0').fill('Prancha\nPersonalizado 1'); click('savePlan')
     assert store()['draft']['0']['1']['r']=='7'
