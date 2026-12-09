@@ -70,7 +70,13 @@ movimento('Elevação lateral na polia', 'Ombros', 'Ajuste a polia com o instrut
 movimento('Remada baixa na polia', 'Costas · Trapézio · Bíceps · Antebraços', 'Com pés apoiados, mantenha o tronco estável e aproxime os cotovelos do corpo.');
 movimento('Rosca na polia', 'Bíceps · Antebraços', 'Mantenha os cotovelos próximos ao tronco e controle o retorno.');
 movimento('Cadeira abdutora', 'Abdutores · Glúteos', 'Regule o assento e abra as pernas dentro de uma amplitude confortável, sem impulso.');
+const pplPadrao = [
+  ['Push','Supino inclinado máquina','Supino máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia','Tríceps acima da cabeça na polia'],
+  ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca direta com halteres','Rosca martelo','Bird dog'],
+  ['Legs','Leg press','Cadeira flexora','Elevação pélvica máquina','Panturrilha em pé máquina','Cadeira abdutora','Dead bug']
+];
 const modelosTreino = [
+  {id:'ppl-completo',nome:'PPL completo · Academia',descricao:'Modelo padrão: empurrar, puxar e pernas, com opções de substituição para as regiões musculares.',plan:pplPadrao},
   {id:'full',nome:'Corpo inteiro · Academia',descricao:'As três fichas originais de força, controle e equilíbrio na academia.',plan:fichas,names:nomesFichas},
   {id:'ppl-maquinas',nome:'PPL · Máquinas',descricao:'Academia: movimentos guiados e apoio para aprender a técnica.',plan:[
     ['Push','Supino máquina','Supino inclinado máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia'],
