@@ -227,8 +227,8 @@ function restore(file) {
   reader.onload=()=>{
     try {
       const raw=JSON.parse(reader.result);
-      if (raw.version!=null && raw.version>7) throw Error();
-      const imported=normalize(raw,raw.version!==7);
+      if (raw.version!=null && (!Number.isInteger(raw.version) || raw.version<1 || raw.version>fresh().version)) throw Error();
+      const imported=normalize(raw,raw.version==null || raw.version<7);
       if (!confirm('Substituir os dados deste aparelho pelos dados do backup?')) return;
       state=imported; day=nextPlan(); editMeal=-1; if (save()) { render(); tick(); toast('Backup importado.'); }
     } catch(e) { toast('Arquivo inválido ou versão de backup incompatível.'); }
