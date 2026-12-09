@@ -97,12 +97,38 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     nav('Nutrição')
     page.locator('#recipe-filter').select_option('Almoço')
     page.locator('#recipe-preference').select_option('Vegetal')
-    assert page.locator('#recipe-results details').count()==2
+    assert page.locator('#recipe-results details').count()==5
     page.locator('summary').filter(has_text='Saúde, medidas e IMC').click()
     page.locator('#bmi-age').select_option('young')
     assert not page.locator('#bmi-fields').is_visible()
     assert 'profissional' in page.locator('#bmi-result').inner_text()
     assert page.evaluate("Object.keys(movimentos).length>=60 && Object.keys(atlas).length>=18")
+    page.locator('#recipe-query').fill('Batata com lentilha')
+    assert page.locator('#recipe-results details').count()==1
+    page.locator('#recipe-results summary').click()
+    page.locator('[data-favorite-recipe]').click()
+    page.locator('#recipe-favorites').check()
+    assert page.locator('#recipe-results details').count()==1
+    nav('Treino')
+    page.get_by_text('Montar minha ficha',exact=True).click()
+    page.locator('summary').filter(has_text='Minhas fichas salvas').click()
+    page.locator('#saved-plan-name').fill('Minha academia')
+    click('saveCopy')
+    assert page.evaluate("state.savedPlans.length===1 && state.savedPlans[0].name==='Minha academia'")
+    page.reload()
+    assert page.evaluate("state.favoriteRecipes.length===1 && state.savedPlans.length===1")
+    nav('Início')
+    page.get_by_text('Guias e conhecimentos',exact=True).click()
+    page.locator('#guide-query').fill('Hidratação')
+    assert page.locator('#guide-results details').count()>=1
+    nav('Início')
+    page.get_by_text('Exercícios',exact=True).click()
+    page.locator('#search').fill('Supino horizontal convergente')
+    page.locator('#results summary').click()
+    page.locator('[data-favorite-exercise]').click()
+    page.locator('#exercise-favorites').check()
+    assert page.locator('#results details').count()==1
+    assert page.evaluate("Object.keys(movimentos).length>=80 && receitasRyota.length===50 && guiasRyota.length===16")
     assert not errors,errors
     print('Fluxos de treino, cronômetro, refeições, biblioteca, rotina, backup, fichas personalizadas, migração e 3 larguras OK.')
     browser.close()
