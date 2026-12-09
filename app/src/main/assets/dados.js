@@ -10,7 +10,7 @@ function dateOK(key) {
   return typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && localDate(new Date(key + 'T12:00:00')) === key;
 }
 function fresh() {
-  return { version:7, name:'', notes:'', plan:copy(fichas), customPlan:null, savedPlans:[], favoriteExercises:[], favoriteRecipes:[], logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
+  return { version:8, name:'', notes:'', plan:copy(pplPadrao), customPlan:null, savedPlans:[], favoriteExercises:[], favoriteRecipes:[], logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
 }
 function normalize(raw, legacy) {
   if (!object(raw) || !Array.isArray(raw.plan) || !raw.plan.length ||
@@ -45,7 +45,7 @@ function normalize(raw, legacy) {
         Number.isInteger(m.type) && refeicoes[m.type] && typeof m.note === 'string')) throw Error('Refeição inválida');
   }
   s.timerEnd = Number.isFinite(raw.timerEnd) ? raw.timerEnd : 0;
-  if (legacy && anteriores.some(plan => same(plan,s.plan)) && !Object.keys(s.draft).length) s.plan = copy(fichas);
+  if ((legacy && anteriores.some(plan => same(plan,s.plan)) || Number(raw.version||0)<8 && same(s.plan,fichas)) && !Object.keys(s.draft).length) s.plan = copy(pplPadrao);
   return s;
 }
 let recovery = false;
@@ -56,7 +56,7 @@ function loadState() {
       if (!value) continue;
       const data = JSON.parse(value);
       if (key === 'forge-v4' || key === 'forge-v1') {
-        if (!Array.isArray(data.plan)) data.plan = copy(fichas);
+        if (!Array.isArray(data.plan)) data.plan = copy(pplPadrao);
         if (!Array.isArray(data.logs)) data.logs = [];
       }
       return normalize(data, key !== STORE);
