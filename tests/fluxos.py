@@ -138,9 +138,9 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     assert page.locator('#group').input_value()=='Glúteos'
     nav('Início')
     page.get_by_text('Videoteca offline',exact=True).click()
-    assert page.locator('#video-results video').count()==90
+    assert page.locator('#video-results video').count()==20
     page.locator('#video-group').select_option('Pull')
-    assert page.locator('#video-results video').count()==2
+    assert page.locator('#video-results video').count()==9
     page.locator('#video-search').fill('Remada')
     assert page.locator('#video-results video').count()==2
     assert page.evaluate("videosRyota.every(v=>v.bytes>10000 && v.author && v.source && v.sha256)")
