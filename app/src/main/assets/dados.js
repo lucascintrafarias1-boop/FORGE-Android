@@ -10,7 +10,7 @@ function dateOK(key) {
   return typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && localDate(new Date(key + 'T12:00:00')) === key;
 }
 function fresh() {
-  return { version:7, name:'', notes:'', plan:copy(fichas), customPlan:null, logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
+  return { version:7, name:'', notes:'', plan:copy(fichas), customPlan:null, savedPlans:[], favoriteExercises:[], favoriteRecipes:[], logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
 }
 function normalize(raw, legacy) {
   if (!object(raw) || !Array.isArray(raw.plan) || !raw.plan.length ||
@@ -20,6 +20,10 @@ function normalize(raw, legacy) {
   const s = fresh();
   s.plan = copy(raw.plan);
   if (Array.isArray(raw.customPlan) && raw.customPlan.length && raw.customPlan.every(p => Array.isArray(p) && p.length > 1 && p.every(x => typeof x === 'string' && x.trim()))) s.customPlan = copy(raw.customPlan);
+  const strings = v => Array.isArray(v) ? Array.from(new Set(v.filter(x=>typeof x==='string'))).slice(0,500) : [];
+  s.favoriteExercises=strings(raw.favoriteExercises);
+  s.favoriteRecipes=strings(raw.favoriteRecipes);
+  s.savedPlans=Array.isArray(raw.savedPlans)?raw.savedPlans.filter(x=>object(x)&&typeof x.name==='string'&&Array.isArray(x.plan)&&x.plan.length&&x.plan.every(p=>Array.isArray(p)&&p.length>1&&p.every(y=>typeof y==='string'&&y.trim()))).slice(0,30).map(copy):[];
   s.logs = copy(raw.logs);
   s.name = textValue(raw.name);
   s.notes = textValue(raw.notes);
