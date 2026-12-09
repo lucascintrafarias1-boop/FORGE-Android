@@ -26,7 +26,8 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.reload(); click('next'); assert page.locator('[data-item="0"][data-key="r"]').input_value()=='9'
     assert page.locator('#timer').is_visible()
     click('record'); assert page.locator('h1').inner_text()=='Histórico' and store()['logs'][0]['items'][0]['r']=='9'
-    nav('Início'); assert 'Ficha B' in page.locator('.hero-label').inner_text()
+    nav('Início'); assert 'ficha b' in page.locator('.hero-label').inner_text().casefold()
+    assert page.evaluate("nextPlan()") == 1 and store()['logs'][0]['day']=='A'
     nav('Nutrição'); page.locator('#meal-type').select_option('1'); click('useIdea')
     page.locator('#meal-form button[type=submit]').click()
     page.locator('[data-edit="0"]').click(); page.locator('#meal-note').fill('Arroz, feijão e couve'); page.locator('#meal-form button[type=submit]').click()
