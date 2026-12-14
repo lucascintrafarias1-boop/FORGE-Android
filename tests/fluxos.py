@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     page.goto((assets/'index.html').as_uri()); page.locator('.hero').wait_for()
     assert page.locator('h1').inner_text()=='Seu painel'
     assert page.evaluate("activeModel().id==='ppl-completo' && state.plan.map(p=>p[0]).join(',')==='Push,Pull,Legs'")
-    click('next'); assert page.locator('.exercise').count()==5
+    click('next'); assert page.locator('.exercise').count()==7
     page.locator('[data-item="0"][data-key="r"]').fill('9')
     page.locator('[data-item="0"][data-key="kg"]').fill('3.5')
     page.locator('[data-item="0"][data-key="done"]').check()
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
         assert page.evaluate("state.plan.every(p=>p.slice(1).every(n=>!!movimentos[n]))")
         for i in range(3):
             page.locator('[data-day="'+str(i)+'"]').click()
-            assert page.locator('.exercise').count()>=4
+            assert page.locator('.exercise').count()==[7,7,8][i]
         page.reload()
         nav('Treino')
         assert page.evaluate("activeModel().id")==model
@@ -150,7 +150,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pl:
     assert page.locator('#group').input_value()=='Glúteos'
     nav('Início')
     page.get_by_text('Videoteca offline',exact=True).click()
-    assert page.locator('#video-results video').count()==47
+    assert page.locator('#video-results video').count()==50
     page.locator('#video-group').select_option('Pull')
     assert page.locator('#video-results video').count()==page.evaluate("colecao.filter(x=>x.group==='Pull').length")>=9
     page.locator('#video-search').fill('Remada')

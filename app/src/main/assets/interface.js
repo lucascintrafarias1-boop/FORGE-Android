@@ -118,7 +118,7 @@ function builder() {
 function drawBuilder() {
  const p=builderPlan[builderDay];
  $('builder-items').innerHTML=p.slice(1).map((n,i)=>'<div class="logline"><b>'+esc(n)+'</b><div class="model-actions"><button class="secondary" data-builder-move="'+i+':-1" '+(!i?'disabled':'')+' aria-label="Subir '+esc(n)+'">↑</button><button class="secondary" data-builder-move="'+i+':1" '+(i===p.length-2?'disabled':'')+' aria-label="Descer '+esc(n)+'">↓</button><button class="secondary" data-builder-remove="'+i+'" aria-label="Remover '+esc(n)+'">Remover</button></div></div>').join('') || '<p>Nenhum exercício nesta ficha.</p>';
- $('builder-results').innerHTML=catalogoAcademia().filter(([n,m])=>matchesMovimento(n,m,builderSearch,builderGroup)).map(([n,m])=>'<div class="logline"><b>'+esc(n)+'</b><p><small>'+esc(equipamento(n)+' · '+m.grupos.join(' · '))+'</small></p><button class="secondary" data-builder-add="'+esc(n)+'" '+(p.includes(n)||p.length>=7?'disabled':'')+'>'+(p.includes(n)?'Adicionado':p.length>=7?'Ficha completa':'Adicionar')+'</button></div>').join('') || '<p>Nenhum movimento encontrado.</p>';
+ $('builder-results').innerHTML=catalogoAcademia().filter(([n,m])=>matchesMovimento(n,m,builderSearch,builderGroup)).map(([n,m])=>'<div class="logline"><b>'+esc(n)+'</b><p><small>'+esc(equipamento(n)+' · '+m.grupos.join(' · '))+'</small></p><button class="secondary" data-builder-add="'+esc(n)+'" '+(p.includes(n)||p.length>=9?'disabled':'')+'>'+(p.includes(n)?'Adicionado':p.length>=9?'Ficha completa':'Adicionar')+'</button></div>').join('') || '<p>Nenhum movimento encontrado.</p>';
 }
 function bmiPanel(){return '<details class="panel"><summary>Saúde, medidas e IMC</summary><p>O IMC é uma relação matemática entre peso e altura, não uma medida direta de gordura, força ou saúde. Para crianças e adolescentes, a interpretação depende da idade, do sexo e das curvas de crescimento e deve ser feita por profissional de saúde. Medidas não definem metas alimentares.</p><p>Para adultos a partir de 20 anos, esta calculadora é opcional e apenas informativa. Nenhum dado é salvo e o resultado não modifica as sugestões de refeições.</p><form id="bmi-form"><label>Faixa etária<select id="bmi-age"><option value="">Selecione</option><option value="young">Menos de 20 anos</option><option value="adult">20 anos ou mais</option></select></label><div id="bmi-fields" hidden><label>Altura (cm)<input id="bmi-height" type="number" min="100" max="250" step="0.1" inputmode="decimal"></label><label>Peso (kg)<input id="bmi-weight" type="number" min="25" max="350" step="0.1" inputmode="decimal"></label><button class="secondary" type="submit">Calcular IMC informativo</button></div><p id="bmi-result" aria-live="polite"></p></form></details>';}
 function routinePage() {
@@ -128,7 +128,7 @@ function routinePage() {
 function settings() {
   return heading('Ajustes')+'<article class="panel"><label>Seu nome<input id="name" autocomplete="given-name" value="'+esc(state.name)+'"></label></article>'+section('Suas fichas')+link('Montador','Abrir montador de fichas','plus')+'<p>Edite um exercício por linha. Os registros já salvos continuam no histórico.</p>'+state.plan.map((p,i)=>'<details class="panel"><summary>Ficha '+esc(p[0])+' · '+esc(planName(i))+'</summary><label>Exercícios<textarea id="plan-'+i+'">'+esc(p.slice(1).join('\n'))+'</textarea></label></details>').join('')+
     button('Salvar fichas','savePlan','primary','check')+' '+button('Restaurar PPL alternado','resetPlan')+
-    section('Backup')+'<article class="panel"><p>Exporte antes de reinstalar. Para migrar da versão 8.2, importe aqui o JSON dela. O arquivo inclui dados privados de treinos, peso, sono e alimentação. Guarde-o em local seguro. Seus vídeos pessoais continuam no aparelho e devem ser selecionados de novo.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 9.0</small>';
+    section('Backup')+'<article class="panel"><p>Exporte antes de reinstalar. Para migrar da versão anterior, importe aqui o JSON dela. O arquivo inclui dados privados de treinos, peso, sono e alimentação. Guarde-o em local seguro. Seus vídeos pessoais continuam no aparelho e devem ser selecionados de novo.</p>'+button('Exportar JSON','backup')+'<label class="import">Importar arquivo JSON<input type="file" id="restore" accept=".json,application/json"></label></article><small>Ryota Workout • Versão 9.1</small>';
 }
 function render() {
   $('settings').innerHTML = icon('settings');
@@ -167,7 +167,7 @@ function backup() {
   if (window.ForgeAndroid && window.ForgeAndroid.exportBackup) window.ForgeAndroid.exportBackup(json);
   else {
     const url=URL.createObjectURL(new Blob([json],{type:'application/json'})), a=document.createElement('a');
-    a.href=url; a.download='ryota-workout-9-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+    a.href=url; a.download='ryota-workout-9-1-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
 }
 function restore(file) {
@@ -214,7 +214,7 @@ document.addEventListener('click', event=>{
   if(a.loadCopy!==undefined){const item=state.savedPlans[Number(a.loadCopy)];if(item&&confirm('Abrir esta cópia no montador?')){builderPlan=copy(item.plan);builderDay=0;render();}return;}
   if(a.removeCopy!==undefined){if(confirm('Excluir somente esta cópia salva?')){state.savedPlans.splice(Number(a.removeCopy),1);save();render();}return;}
   if (a.builderDay!==undefined) { builderDay=Number(a.builderDay); render(); return; }
-  if (a.builderAdd!==undefined) { const p=builderPlan[builderDay]; if(movimentos[a.builderAdd]&&!p.includes(a.builderAdd)&&p.length<7) p.push(a.builderAdd); drawBuilder(); return; }
+  if (a.builderAdd!==undefined) { const p=builderPlan[builderDay]; if(movimentos[a.builderAdd]&&!p.includes(a.builderAdd)&&p.length<9) p.push(a.builderAdd); drawBuilder(); return; }
   if (a.builderRemove!==undefined) { builderPlan[builderDay].splice(Number(a.builderRemove)+1,1); drawBuilder(); return; }
   if (a.builderMove!==undefined) { const [i,d]=a.builderMove.split(':').map(Number),p=builderPlan[builderDay],j=i+d; if(j>=0&&j<p.length-1) [p[i+1],p[j+1]]=[p[j+1],p[i+1]]; drawBuilder(); return; }
   if (a.model) {

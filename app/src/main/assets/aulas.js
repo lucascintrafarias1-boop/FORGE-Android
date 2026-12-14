@@ -1,326 +1,350 @@
 const aulas = [
  {
+  "id": "overhead",
+  "name": "Tríceps acima da cabeça na polia",
+  "group": "Push",
+  "file": "aulas/overhead.mp4",
+  "bytes": 49363,
+  "author": "Ryota Workout",
+  "license": "Diagrama de movimento",
+  "audio": "Sem áudio",
+  "description": "Demonstração esquemática · Cotovelos estáveis · Estenda os braços",
+  "sha256": "b5e3c15e89e2485dc6377d49ddb3376f7e8b55f98e97aefcc1521f34808995d9"
+ },
+ {
+  "id": "rdl",
+  "name": "Terra romeno com halteres",
+  "group": "Legs",
+  "file": "aulas/rdl.mp4",
+  "bytes": 63894,
+  "author": "Ryota Workout",
+  "license": "Diagrama de movimento",
+  "audio": "Sem áudio",
+  "description": "Demonstração esquemática · Joelhos soltos · Quadril para trás",
+  "sha256": "63c8c86a133210025b63e93925e75de7fd9825e85077ede72f310439d692bf5c"
+ },
+ {
   "id": "press",
   "name": "Desenvolvimento máquina",
   "group": "Push",
   "file": "aulas/press.mp4",
-  "bytes": 63459,
+  "bytes": 63532,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Alças nos ombros · Empurre para cima",
-  "sha256": "5e0e83829351491d02cb2cd4cee2e877914c0c3801a52e5d08e05cdad0aa78fa"
+  "sha256": "73e73ad93ebb02f0861c11856ab51d8787c6fab39250b6ca3fbd6adede04df60"
  },
  {
   "id": "dpress",
   "name": "Desenvolvimento com halteres sentado",
   "group": "Push",
   "file": "aulas/dpress.mp4",
-  "bytes": 58024,
+  "bytes": 57556,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Pés apoiados · Eleve os halteres",
-  "sha256": "9624108eedd0c9b3f67e25e1b7095e4540621c1ab764b22806b881a0e79b862f"
+  "sha256": "f17c5119dc2021ae27f4f57d90bd939a5033b8c41cbb9345e6b8a40118873943"
  },
  {
   "id": "fly",
   "name": "Crucifixo máquina",
   "group": "Push",
   "file": "aulas/fly.mp4",
-  "bytes": 89531,
+  "bytes": 83187,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Abra com controle · Aproxime as mãos",
-  "sha256": "6eed2da29a170ace1663322b2d75a17e06d6944dba33a8b52bb89a51e97cf8d1"
+  "sha256": "bdd3228a4512e488e32718268118eb292b78ca28134d039bb12f0a6168579308"
  },
  {
   "id": "reverse",
   "name": "Crucifixo inverso máquina",
   "group": "Pull",
   "file": "aulas/reverse.mp4",
-  "bytes": 89879,
+  "bytes": 84901,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Peito no apoio · Abra os braços",
-  "sha256": "631e2e94ec672d86caacedceabd4fe5e6a2523cfff442c2ece9f4d28ce5c96d0"
+  "sha256": "4de1077673c33bd8a14284cbbedd95d5b7093c52001ba68d031926d3f9261bc5"
  },
  {
   "id": "cablefly",
   "name": "Crucifixo na polia",
   "group": "Push",
   "file": "aulas/cablefly.mp4",
-  "bytes": 105909,
+  "bytes": 100200,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Cotovelos soltos · Aproxime as mãos",
-  "sha256": "8460f2c2e80f939b64ad81f75f5685a6d47b18cef7adcc91d2ff78d55de20884"
+  "sha256": "f8684018c9a575780d3f5f8f3e756d5998ebb53f9df32b05c7bff12a13f305fb"
  },
  {
   "id": "push",
   "name": "Tríceps na polia",
   "group": "Push",
   "file": "aulas/push.mp4",
-  "bytes": 46957,
+  "bytes": 45380,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Cotovelos fixos · Estenda os braços",
-  "sha256": "e3b4419374f3061278ce9affa08fd430005595252bf3c75a4de28423243f462b"
+  "sha256": "8ac04ed097e51251dcf7e58473b13ec6b988ea4e6afaa442f59c8ad8d626f6b6"
  },
  {
   "id": "pushrope",
   "name": "Tríceps corda",
   "group": "Push",
   "file": "aulas/pushrope.mp4",
-  "bytes": 47378,
+  "bytes": 45654,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Cotovelos fixos · Desça a corda",
-  "sha256": "b2761ea68e8942cdebbc96f18664157f584b4d80985c4e3e0f3dae4241e83666"
+  "sha256": "516677509f48618f32eaf6cf211251b5ca498ce47fc936adf4dae809fbdf8ae4"
  },
  {
   "id": "pushv",
   "name": "Tríceps com barra V na polia",
   "group": "Push",
   "file": "aulas/pushv.mp4",
-  "bytes": 47295,
+  "bytes": 45776,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Cotovelos fixos · Empurre para baixo",
-  "sha256": "3d4a6bb1df07890c900f686526cfb133f6cf412c855a27a1258103d595b06e84"
+  "sha256": "cef9ade81889b234ad9b1ea22bce0a5c345092139ce80f70abbbb6e433a237c4"
  },
  {
   "id": "curl",
   "name": "Rosca direta com halteres",
   "group": "Pull",
   "file": "aulas/curl.mp4",
-  "bytes": 36724,
+  "bytes": 36140,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Palmas à frente · Dobre os cotovelos",
-  "sha256": "b653d6c60ae3beadb59c2a5abdcf6662e20091f4633f24b0a6bb9f9c0f6f06b5"
+  "sha256": "f60ce312a74f20e1b68cbbc7bb052bb194c53214249fe71e0746e850db71ffbd"
  },
  {
   "id": "hammer",
   "name": "Rosca martelo",
   "group": "Pull",
   "file": "aulas/hammer.mp4",
-  "bytes": 36485,
+  "bytes": 35848,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Punhos neutros · Dobre os cotovelos",
-  "sha256": "d474cec22e1b8c4d396ff1b567827440e3ac10df3e4a1c29d558a49e840c8dc1"
+  "sha256": "2d7e62de2fb56f1d2c52f84fb56f846b265331450ceccf2b45239946e05ea92f"
  },
  {
   "id": "rope",
   "name": "Rosca martelo na corda",
   "group": "Pull",
   "file": "aulas/rope.mp4",
-  "bytes": 48523,
+  "bytes": 48106,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Polia baixa · Puxe a corda",
-  "sha256": "ffe4a0c95c1a67d3af0424159694d7a7d54bb44db5ee1132afafb069ffe5daf4"
+  "sha256": "6249b16057c954593487e8d65fff1ef5317aaea82c8a0a8511c07e4be4029dd6"
  },
  {
   "id": "lower",
   "name": "Rosca na polia",
   "group": "Pull",
   "file": "aulas/lower.mp4",
-  "bytes": 49243,
+  "bytes": 47076,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Cotovelos fixos · Dobre os cotovelos",
-  "sha256": "3b982576b82e644f7dd8dbd6557e3ce2b68bd2e56fbc270415b2efddf8098771"
+  "sha256": "96a81dead88246a073a9de6440821341a4fbc8ca324e2dd8e1c50137f2932751"
  },
  {
   "id": "bridge",
   "name": "Elevação pélvica",
   "group": "Legs",
   "file": "aulas/bridge.mp4",
-  "bytes": 49375,
+  "bytes": 47478,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Pés apoiados · Eleve o quadril",
-  "sha256": "c08c031bc359ab05ce7778b5eb95e782131d5bc79b954bf0e3fc628193898688"
+  "sha256": "f295dc95eeff6183642fbc6d26372dabf634bd7de92df331961003d2e00a69af"
  },
  {
   "id": "hip",
   "name": "Elevação pélvica máquina",
   "group": "Legs",
   "file": "aulas/hip.mp4",
-  "bytes": 63985,
+  "bytes": 61330,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Costas apoiadas · Alinhe o tronco",
-  "sha256": "dd8b16722921c823de99b2fc895d44750365c2cedeba38e0e2df8b5204c094eb"
+  "sha256": "56fc62687cbe04d92d0b919bfd3076498f0afcb2092086323a0ccd78520ebf82"
  },
  {
   "id": "extension",
   "name": "Cadeira extensora",
   "group": "Legs",
   "file": "aulas/extension.mp4",
-  "bytes": 49095,
+  "bytes": 44145,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Joelho no eixo · Estenda os joelhos",
-  "sha256": "a57f897df01ea677241b50a921aa17e001e345eb3e84e31b4f39879dc5d05abb"
+  "sha256": "108c8c2a226950cc76b09fba80d9604fb233e22cf20e58d73aae26b8c4955c28"
  },
  {
   "id": "single",
   "name": "Extensora unilateral",
   "group": "Legs",
   "file": "aulas/single.mp4",
-  "bytes": 49012,
+  "bytes": 43990,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Um lado por vez · Eleve o rolo",
-  "sha256": "51e63d97fea7408f22716b6ba61dfffcf1a76fd353a3583f5fb5e54582c44360"
+  "sha256": "4aede6f5b659ebd1b6dca9cdebe46a3e68604e2a5f5d15447f2d8fc8948a0925"
  },
  {
   "id": "bench",
   "name": "Agachamento ao banco",
   "group": "Legs",
   "file": "aulas/bench.mp4",
-  "bytes": 75046,
+  "bytes": 71863,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Pés firmes · Toque o banco",
-  "sha256": "e535acf1ea9a62943adfc2881dedd7ae56f31c93e4536720e46824c1ac5ed2f9"
+  "sha256": "ec3cfb26cddd493453152453710fb8c598d155086081a8b9f52136293e5f664b"
  },
  {
   "id": "legcurl",
   "name": "Mesa flexora",
   "group": "Legs",
   "file": "aulas/legcurl.mp4",
-  "bytes": 41103,
+  "bytes": 39577,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Quadril apoiado · Dobre os joelhos",
-  "sha256": "dfa04f3cae0d769cda3dde6fa07b25ff3f5046f938f5b3ad0233637288697af0"
+  "sha256": "791784e1a40994215ed1c7a95f29f896e0776197c91f40e5cb137564d9485070"
  },
  {
   "id": "pull",
   "name": "Puxada neutra",
   "group": "Pull",
   "file": "aulas/pull.mp4",
-  "bytes": 46067,
+  "bytes": 43360,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Palmas frente a frente · Puxe para o peito",
-  "sha256": "f875ad9f705a0d6a1220f6d1b671f445d1452417735486a8faf91f3bbc1b983e"
+  "sha256": "e0f3b43840549b0df00fc5a952a0c1d82d2216661fc9988cf0fed13657efb46f"
  },
  {
   "id": "row",
   "name": "Remada sentada",
   "group": "Pull",
   "file": "aulas/row.mp4",
-  "bytes": 50119,
+  "bytes": 47281,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Peito no apoio · Cotovelos para trás",
-  "sha256": "e31dc7c55183672d16828e3add98022041c0971b71cd508a4068d8c969038c71"
+  "sha256": "fece2d16d034c2a9e19d2272b39779b1c0e309d0e0b0fd8384f5db9371af6de8"
  },
  {
   "id": "face",
   "name": "Face pull na polia",
   "group": "Pull",
   "file": "aulas/face.mp4",
-  "bytes": 44320,
+  "bytes": 43309,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Corda alta · Mãos ao lado do rosto",
-  "sha256": "7a2dc4cbcafe3d45f976b9a3918c2d280ab7941807d30fdc6804bb6d6001c5bd"
+  "sha256": "797cc973c6dc303adbeeeb048d4c1668fa423c0f73da54651b75bfeb195484f8"
  },
  {
   "id": "incline",
   "name": "Supino inclinado máquina",
   "group": "Push",
   "file": "aulas/incline.mp4",
-  "bytes": 52033,
+  "bytes": 49731,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Costas apoiadas · Empurre na diagonal",
-  "sha256": "977db68168ea5324176bbf89cf2cf7e833188683328bf2ae32985e14236a9283"
+  "sha256": "4a7a4a1de926e229ae6a9db34701584c95bae226f51ea28139df81a806c72470"
  },
  {
   "id": "chest",
   "name": "Supino máquina",
   "group": "Push",
   "file": "aulas/chest.mp4",
-  "bytes": 50727,
+  "bytes": 46354,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Alças no peito · Empurre à frente",
-  "sha256": "e0a2ce155204d4b30cc897d3a3edf9f946d9eea0e24d57e54c811bc26cf54967"
+  "sha256": "820fb8f76439c7ba955f54f3a0620ed80a2951c882e030461e8425fe9be4ecff"
  },
  {
   "id": "lateral",
   "name": "Elevação lateral máquina",
   "group": "Push",
   "file": "aulas/lateral.mp4",
-  "bytes": 66164,
+  "bytes": 62484,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Ombros relaxados · Eleve os braços",
-  "sha256": "1aefd59c78aca0a5d2c12ae963514e4c581b23496290d18817de02197b8e4f34"
+  "sha256": "ea4496a24ad99e5a233e773e74fa5bc606734c2c7718a9f29bd4a199325e07a2"
  },
  {
   "id": "latcable",
   "name": "Elevação lateral na polia",
   "group": "Push",
   "file": "aulas/latcable.mp4",
-  "bytes": 65737,
+  "bytes": 63147,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Polia baixa · Abra um braço",
-  "sha256": "0c1ab9a83ca273594ce6d64767c998041680af603e5411d83be51a0cd77cb319"
+  "sha256": "2ea9ca8111ac17ded5c355e0cfe9ac436244b4781bcdd49afb56b5a8260b56f7"
  },
  {
   "id": "scott",
   "name": "Rosca Scott máquina",
   "group": "Pull",
   "file": "aulas/scott.mp4",
-  "bytes": 36367,
+  "bytes": 35404,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Braços apoiados · Dobre os cotovelos",
-  "sha256": "8fab4183338835e28b0dc6902ae46a26c582ebc17e3b645059141b66bac2b8f0"
+  "sha256": "09b3c3a653ddfa718ea7660de8088df5e1a03d650e07e013dc84876dab5f4e22"
  },
  {
   "id": "dbrow",
   "name": "Remada com halter apoiada",
   "group": "Pull",
   "file": "aulas/dbrow.mp4",
-  "bytes": 46339,
+  "bytes": 46353,
   "author": "Ryota Workout",
   "license": "Diagrama de movimento",
   "audio": "Sem áudio",
   "description": "Demonstração esquemática · Mão no banco · Cotovelo para trás",
-  "sha256": "a004baad066e3aa8d09e4bb16272de1ae7490400dd897fcdab4b9d9da98c92c1"
+  "sha256": "4d13d8653c41bd61bf54450a9ccb309516d0ea28bebdee4ec893c2bfce0fd7b8"
  }
 ];

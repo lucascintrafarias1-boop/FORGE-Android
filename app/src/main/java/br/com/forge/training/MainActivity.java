@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private static final int VIDEO_IMPORT = 14;
     private static final long VIDEO_LIMIT = 2_000_000_000L;
     private static final String HOME = "file:///android_asset/index.html";
-    private static final int BACKGROUND = Color.rgb(16, 18, 15);
+    private static final int BACKGROUND = Color.rgb(13, 13, 15);
     private WebView web;
     private View fullScreenVideo;
     private WebChromeClient.CustomViewCallback fullScreenCallback;
@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
                     out.write(data.getBytes(StandardCharsets.UTF_8));
                 } catch (IOException e) { message("Não foi possível preparar o backup."); return; }
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, "ryota-workout-9-backup.json");
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, "ryota-workout-9-1-backup.json");
                 try { startActivityForResult(intent, EXPORT); }
                 catch (ActivityNotFoundException e) { backupFile().delete(); message("Seletor de arquivos indisponível."); }
             });

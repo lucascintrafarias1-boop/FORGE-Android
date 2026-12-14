@@ -27,10 +27,10 @@ function plot(rows,unit,label){
  const [x,y]=xy[selected];
  return `<div class="row-title chart-head"><div><span class="eyebrow">${esc(label)}</span><h2>${fmt(r.value)} <small>${esc(unit)}</small></h2></div><span class="meta">${longDate(r.date)}</span></div>
  ${rows.length>1?`<svg viewBox="0 0 308 124" class="chart" role="img" aria-label="${esc(label)} por registro, de ${fmt(min)} a ${fmt(max)} ${esc(unit)}">
- <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bdf555" stop-opacity=".33"/><stop offset="1" stop-color="#bdf555" stop-opacity=".01"/></linearGradient></defs>
- ${[23,64,105].map(v=>`<path d="M6 ${v}H301" stroke="#3a413a" stroke-dasharray="3 4"/>`).join('')}
- <path fill="url(#fill)" d="${path}L290 122H16Z"/><path d="${path}" stroke="#c2f869" fill="none" stroke-linejoin="round" stroke-width="2.5"/>
- <path d="M${x} 7V118" stroke="#bed199" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" fill="#101812" stroke="#ceff78" stroke-width="3"/>
+ <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff4044" stop-opacity=".33"/><stop offset="1" stop-color="#ff4044" stop-opacity=".01"/></linearGradient></defs>
+ ${[23,64,105].map(v=>`<path d="M6 ${v}H301" stroke="#483f42" stroke-dasharray="3 4"/>`).join('')}
+ <path fill="url(#fill)" d="${path}L290 122H16Z"/><path d="${path}" stroke="#ff5755" fill="none" stroke-linejoin="round" stroke-width="2.5"/>
+ <path d="M${x} 7V118" stroke="#fba29d" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" fill="#1c0c0d" stroke="#ff7069" stroke-width="3"/>
  ${xy.map(([cx,cy],i)=>`<circle cx="${cx}" cy="${cy}" r="9" fill="transparent" data-point="${i}"/>`).join('')}</svg>
  <div class="row-title axis"><small>${briefDate(rows[0].date)}</small><small>${rows.length} registros</small><small>${briefDate(rows[rows.length-1].date)}</small></div>
  <div class="row-title chart-controls"><button class="icon-button" data-point="${selected-1}" aria-label="Anterior" ${!selected?'disabled':''}>${icon('back')}</button>

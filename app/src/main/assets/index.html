@@ -3,14 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10120f">
+  <meta name="theme-color" content="#0d0d0f">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; font-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
   <title>Ryota Workout</title>
   <link rel="stylesheet" href="estilo.css">
   <link rel="stylesheet" href="ryota.css">
 </head>
 <body>
-  <svg class="defs" aria-hidden="true"><defs><g id="figure" class="map-base"><circle cx="100" cy="25" r="18"/><path d="M89 43 L89 48 64 52 Q51 53 47 68 L34 116 26 143 37 147 48 120 63 86 69 121 72 140 69 184 73 229 67 238 90 238 95 187 100 151 105 187 110 238 133 238 127 229 131 184 128 140 131 121 137 86 152 120 163 147 174 143 166 116 153 68 Q149 53 136 52 L111 48 111 43 Z"/></g></defs></svg>
+  <svg class="defs" aria-hidden="true"><defs>
+    <filter id="red-mark" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 1.1 -.1 0 0  0 -.28 1.28 0 0  0 -.28 1.28 0 0  0 0 0 1 0"/>
+    </filter>
+    <filter id="red-light" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 1.20 -.20 0 0  0 .12 .88 0 0  0 .13 .87 0 0  0 0 0 1 0"/>
+    </filter><g id="figure" class="map-base"><circle cx="100" cy="25" r="18"/><path d="M89 43 L89 48 64 52 Q51 53 47 68 L34 116 26 143 37 147 48 120 63 86 69 121 72 140 69 184 73 229 67 238 90 238 95 187 100 151 105 187 110 238 133 238 127 229 131 184 128 140 131 121 137 86 152 120 163 147 174 143 166 116 153 68 Q149 53 136 52 L111 48 111 43 Z"/></g></defs></svg>
   <header class="top"><div class="top-inner">
     <button class="brand" data-go="Início" aria-label="Ryota Workout, início"><span class="mark" aria-hidden="true"></span><span>RYOTA <em>WORKOUT</em></span></button>
     <button class="icon-button" id="settings" data-go="Ajustes" aria-label="Abrir ajustes"></button>

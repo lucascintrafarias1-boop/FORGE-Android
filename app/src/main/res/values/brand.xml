@@ -1,3 +1,7 @@
 <resources>
-    <color name="ryota_lime">#C7F36A</color>
+    <color name="ryota_red">#FF4444</color>
+    <style name="RyotaTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/ryota_red</item>
+        <item name="android:windowBackground">#0D0D0F</item>
+    </style>
 </resources>

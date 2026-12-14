@@ -21,13 +21,28 @@ def exercise_flows(page, assets, base):
         assert sha256(media).hexdigest()==v['sha256'] and media[4:8]==b'ftyp'
     assert js("modelosTreino.filter(m=>m.id.startsWith('ppl')).flatMap(m=>m.plan).concat(pplAlternado).every(p=>p.slice(1).every(n=>colecao.some(v=>v.name===n)))")
     assert js("trocas.flat().every(n=>colecao.some(v=>v.name===n))")
+    assert len(files)==50
+    for fiche in js("""modelosTreino.filter(m=>m.id.startsWith('ppl')).map(m=>m.plan).concat([pplAlternado]).map(plan=>plan.map(row=>row.slice(1).map(n=>[n,movimentos[n].grupos[0]])))"""):
+        expected=[{'Peito':3,'Ombros':2,'Tríceps':2},
+                  {'Costas':3,'Ombros posteriores':2,'Bíceps':2},
+                  {'Quadríceps':3,'Posteriores e glúteos':3,'Panturrilhas':2}]
+        for i,row in enumerate(fiche):
+            totals={}
+            assert len({n for n,g in row})==len(row)
+            for _,g in row:
+                if g in ['Glúteos','Posteriores de coxa','Abdutores']:g='Posteriores e glúteos'
+                totals[g]=totals.get(g,0)+1
+            assert totals==expected[i],totals
+    assert js("getComputedStyle(document.querySelector('.hero .primary')).backgroundColor === 'rgb(255, 72, 72)'")
+    assert js("getComputedStyle(document.querySelector('.hero'),'::after').filter.includes('red-light')")
+    assert js("getComputedStyle(document.querySelector('.mark'),'::after').filter.includes('red-mark')")
     assert js("receitasRyota.length===recipes.length && recipes.every(r=>r.ingredients.length>=2 && r.groups.length && r.steps)")
     go('Treino')
     for i in range(3):
         click(f'[data-day="{i}"]')
         for v in [1,0]:
             click(f'[data-variant="{v}"]')
-            assert loc('.exercise').count()==loc('.exercise .guide video').count()==5
+            assert loc('.exercise').count()==loc('.exercise .guide video').count()==[7,7,8][i]
             if i==2:
                 for name in ['Cadeira extensora','flexora','Elevação pélvica','Panturrilha','Agachamento' if v else 'Leg press']:
                     assert name in loc('main').inner_text()
@@ -122,4 +137,19 @@ def exercise_flows(page, assets, base):
     expect(loc('#plan-2')).to_have_value(js("pplPadrao[2].slice(1).join('\\n')"))
     assert js("same(state.plan,pplPadrao) && statsFor(state.logs[0].items).volume===68")
     assert js("same(normalize({version:8,plan:ppl82,draft:{2:{1:{r:'7'}}},logs:[]}).plan,ppl82)")
-    print('Séries dinâmicas, substituições, 47 vídeos, gráficos, histórico, alimentação e migração 8.2 validados.')
+    # A importação mantém a carga do exercício original, inclusive na variação 2.
+    prior=js("""({...fresh(),name:'Importação 9.0',plan:planos90[0],sessions:{2:{variant:1}},
+      draft:{2:{0:{sets:[{kg:'3',r:'9'}]},3:{sets:[{kg:'5',r:'8'}]}}},
+      logs:[{day:'Pull',date:localDate(),items:[{name:'Puxada frontal',sets:[{kg:'7',r:'10'}]}]}]})""")
+    path=base/'backup-90.json'
+    path.write_text(json.dumps(prior))
+    loc('#restore').set_input_files(str(path))
+    expect(loc('#name')).to_have_value('Importação 9.0')
+    assert js("same(state.plan,pplPadrao) && statsFor(state.logs[0].items).volume===70")
+    go('Treino')
+    assert js("day===2 && variantOf(day)===1 && liveName(5)==='Cadeira extensora'")
+    assert loc('#sets-5 [data-field="kg"]').first.input_value()=='5'
+    assert js("planos90.every((plan,i)=>same(normalize({...fresh(),plan}).plan,modelosTreino[Math.max(0,i-1)].plan))")
+    assert js("same(normalize({...fresh(),plan:[['Personalizada','Supino máquina']]}).plan,[['Personalizada','Supino máquina']])")
+    print('PPL 3/2, tema vermelho e importação dos rascunhos 9.0 validados.')
+    print('Séries dinâmicas, substituições, 50 vídeos, gráficos, histórico, alimentação e migração 8.2 validados.')

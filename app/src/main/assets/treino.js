@@ -77,6 +77,7 @@ function workout(){
    <div class="row-title"><div class="eyebrow">${esc(activeModel()?.nome||'Minha ficha')}</div>
    ${isRotation()?`<div class="switch">${[0,1].map(j=>`<button data-variant="${j}" aria-label="Variação ${j+1}" aria-pressed="${variantOf(day)===j}">${j+1}</button>`).join('')}</div>`:''}</div>
    <h2>${esc(planName(day))}</h2>
+   ${activeModel()?.id.startsWith('ppl-')?'<p class="hint">'+resumoPPL[day]+'</p>':''}
    <div class="row-title"><span id="count">${done} de ${names.length} concluídos</span><b id="elapsed">${elapsedText(sessionMs(meta))}</b></div>
    <progress id="progress" max="${names.length}" value="${done}"></progress>
    <div class="row-title"><button class="primary" data-act="sessionClock">${icon('clock')}${meta.started?'Pausar':meta.elapsed?'Retomar':'Iniciar treino'}</button>
@@ -143,7 +144,7 @@ function trainingClick(a){
  }else if(a.swap!==undefined){
   const i=+a.swap;
   if(hasValues(state.draft[day]?.[i])&&!confirm('Trocar o exercício e limpar as séries e notas dele neste rascunho?'))return;
-  sessionMeta();draftForDay()[i]={swap:a.choice};save();$('ex-'+i).outerHTML=exerciseCard(i);
+  sessionMeta();draftForDay()[i]={swap:a.choice};save();render();
   updateCount();$('ex-'+i).scrollIntoView({block:'start'});
  }else if(a.act==='discard'&&confirm('Descartar o rascunho desta ficha?')){
   delete state.draft[day];delete state.sessions[day];state.timerEnd=0;save();tick();render();scrollTo(0,0);

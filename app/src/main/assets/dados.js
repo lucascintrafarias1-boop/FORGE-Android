@@ -48,7 +48,39 @@ function normalize(raw, legacy) {
   if ((legacy && anteriores.some(plan => same(plan,s.plan)) || Number(raw.version||0)<8 && same(s.plan,fichas)) && !Object.keys(s.draft).length) s.plan = copy(pplPadrao);
   validateAdditions(s,raw);
   if (Number(raw.version||0)<9 && same(s.plan,ppl82) && !Object.keys(s.draft).length) s.plan=copy(pplPadrao);
+  atualizarFichas90(s);
   return s;
+}
+// Um rascunho da versão anterior usa índices de exercícios. Reassocie pelo nome
+// da variação em andamento para que a carga não passe a outro movimento.
+function atualizarFichas90(s){
+  const original=planos90.findIndex(plan=>same(plan,s.plan));
+  if(original<0)return;
+  const model=modelosTreino[original<2?0:original-1];
+  const draft={};
+  for(const [i,old] of Object.entries(s.draft)){
+    const second=original===1||(original===0&&s.sessions[i]?.variant===1);
+    const before=(second?planos90[1]:s.plan)[i];
+    const after=(second?pplAlternado:model.plan)[i];
+    const mapped={};
+    for(const [key,value] of Object.entries(old)){
+      if(key==='date'){mapped.date=value;continue;}
+      const name=value.swap||before[+key+1];
+      let index=after.indexOf(name)-1;
+      const entry=copy(value);
+      if(index>=0)delete entry.swap;
+      else{
+        index=after.indexOf(before[+key+1])-1;
+        if(!entry.swap||index<0)return;
+      }
+      if(mapped[index])return;
+      mapped[index]=entry;
+    }
+    draft[i]=mapped;
+  }
+  s.draft=draft;
+  if(original===1)s.plan.forEach((_,i)=>{s.sessions[i]={...s.sessions[i],variant:1};});
+  s.plan=copy(model.plan);
 }
 let recovery = false;
 function loadState() {

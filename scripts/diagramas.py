@@ -8,6 +8,8 @@ OUT=ROOT/'aulas'
 OUT.mkdir(exist_ok=True)
 # key, label, view, first cue, second cue
 clips=[
+ ('overhead','Tríceps acima da cabeça na polia','Push','Cotovelos estáveis','Estenda os braços'),
+ ('rdl','Terra romeno com halteres','Legs','Joelhos soltos','Quadril para trás'),
  ('press','Desenvolvimento máquina','Push','Alças nos ombros','Empurre para cima'),
  ('dpress','Desenvolvimento com halteres sentado','Push','Pés apoiados','Eleve os halteres'),
  ('fly','Crucifixo máquina','Push','Abra com controle','Aproxime as mãos'),
@@ -36,7 +38,7 @@ clips=[
  ('scott','Rosca Scott máquina','Pull','Braços apoiados','Dobre os cotovelos'),
  ('dbrow','Remada com halter apoiada','Pull','Mão no banco','Cotovelo para trás')
 ]
-lime='#c0fb50';white='#e6ece9';grey='#536064';dim='#303b40';bg='#0e1416';blue='#94d8ef'
+accent='#ff4949';white='#e6ece9';grey='#536064';dim='#303b40';bg='#141317';blue='#94d8ef'
 FONT=os.environ.get('FONT','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')
 F={s:ImageFont.truetype(FONT,s*2) for s in (12,14,16,19)}
 def pt(p):return tuple(round(x*2) for x in p)
@@ -52,7 +54,7 @@ def conn(a,b,l,m,side):
 def label(p,t,c=white,s=14):d.text(pt(p),t,fill=c,font=F[s],anchor='lm')
 def joint(p):dot(p,12,bg);dot(p,7,white)
 def limb(a,b,c,active=False):
- color=lime if active else white
+ color=accent if active else white
  line(a,b,14,color);line(b,c,11,color);joint(b);dot(c,12,color)
 def shoe(p):
  line(p,(p[0]+17,p[1]+4),10,white)
@@ -63,9 +65,24 @@ def roller(p):
 def cable(a,b):line(a,b,2,blue)
 def bench(x,y,w):
  line((x,y),(x,297));line((x+w,y),(x+w,297));line((x-5,y),(x+w+6,y),13)
-def handle(p):dot(p,23,blue);dot(p,13,bg);dot(p,8,lime)
+def handle(p):dot(p,23,blue);dot(p,13,bg);dot(p,8,accent)
 def scene(k,t):
- if k in ('extension','single'):
+ if k=='overhead':
+  # Projeção lateral, com corda vindo de trás da cabeça.
+  f=(337,289);h=(270,190);s=polar(h,79,-66)
+  limb(h,(249,240),(218,287));shoe((218,287))
+  limb(h,(321,232),f);shoe(f);body(h,s,-66)
+  e=polar(s,53,-61);w=polar(e,54,-166+100*t)
+  cable((149,119),w);roller((149,119));limb(s,e,w,True);joint(s)
+  line(w,polar(w,11,-80),6,blue)
+ elif k=='rdl':
+  # Braços soltos, halteres junto às pernas. Quadril se desloca para trás.
+  f=(288,287);q=polar(f,67,-86+5*t);h=polar(q,72,-98-33*t)
+  angle=-90+60*t;s=polar(h,81,angle)
+  body(h,s,angle);limb(h,q,f,True);shoe(f)
+  w=polar(s,89,78+13*t);e=polar(s,45,78+13*t)
+  limb(s,e,w);handle(w);joint(h)
+ elif k in ('extension','single'):
   bench(240,228,76);line((228,228),(212,103),15)
   h=(250,207);s=(235,121);q=(328,205);f=polar(q,81,95-91*t)
   body(h,s,-97);limb(s,(242,169),(267,218));limb(h,q,f,True);shoe(f)
@@ -157,13 +174,13 @@ def movie(k,name,group,cue1,cue2):
    t=(1-cos(2*pi*max(0,min(1,(i-9)/102))))/2
    im=Image.new('RGB',(1152,648),bg);d=ImageDraw.Draw(im)
    for x in range(24,570,24):
-    for y in range(32,305,24):dot((x,y),2,'#243137')
+    for y in range(32,305,24):dot((x,y),2,'#302d34')
    line((22,298),(554,298),2,grey)
-   label((22,24),'RYOTA',lime,19);label((22,47),'MOVIMENTO',white,12);label((21,73),name.split(' ')[0],blue,14)
+   label((22,24),'RYOTA',accent,19);label((22,47),'MOVIMENTO',white,12);label((21,73),name.split(' ')[0],blue,14)
    label((454,25),group.upper(),blue,14)
    scene(k,t)
    label((22,312),cue1 if t<.5 else cue2,white,14)
-   line((352,313),(554,313),4,dim);line((352,313),(352+t*202,313),4,lime)
+   line((352,313),(554,313),4,dim);line((352,313),(352+t*202,313),4,accent)
    proc.stdin.write(im.tobytes())
   proc.stdin.close()
   if proc.wait():raise RuntimeError(k)

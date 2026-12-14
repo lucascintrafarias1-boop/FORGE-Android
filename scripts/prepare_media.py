@@ -31,6 +31,7 @@ PICKS={
  'machine-hack-squat':('Hack squat máquina','Legs','Quadríceps e glúteos'),
  'seated-leg-curl':('Cadeira flexora','Legs','Posteriores de coxa'),
  'standing-machine-calf-raise':('Panturrilha em pé máquina','Legs','Panturrilhas'),
+ '45-degree-leg-press-calf-raise':('Panturrilha no leg press','Legs','Panturrilhas'),
  'seated-calf-raise':('Panturrilha sentada','Legs','Sóleo'),
  'hip-adduction-machine':('Cadeira adutora','Legs','Adutores'),
  'cable-hip-abduction':('Abdução de quadril na polia','Legs','Abdutores')

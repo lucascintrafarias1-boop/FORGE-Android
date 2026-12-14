@@ -75,36 +75,58 @@ const ppl82 = [
   ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca direta com halteres','Rosca martelo','Bird dog'],
   ['Legs','Leg press','Cadeira flexora','Elevação pélvica máquina','Panturrilha em pé máquina','Cadeira abdutora','Dead bug']
 ];
-// Cada posição é um padrão de movimento. Uma alternativa substitui o exercício da vez.
+// Reconhecimento exato dos modelos originais da versão 9.0 ao importar o JSON.
+const planos90 = [
+  [['Push','Supino reto com halteres','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral','Tríceps na polia'],
+   ['Pull','Puxada frontal','Remada baixa na polia','Crucifixo inverso máquina','Rosca direta com halteres','Rosca martelo'],
+   ['Legs','Leg press','Elevação pélvica','Cadeira flexora','Cadeira extensora','Panturrilha em pé máquina']],
+  [['Push','Supino inclinado máquina','Desenvolvimento com halteres sentado','Crucifixo máquina','Elevação lateral','Tríceps corda'],
+   ['Pull','Puxada neutra','Remada sentada','Face pull na polia','Rosca inclinada com halteres','Rosca martelo na corda'],
+   ['Legs','Agachamento ao banco','Elevação pélvica máquina','Mesa flexora','Cadeira extensora','Panturrilha sentada']],
+  [['Push','Supino máquina','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral máquina','Tríceps na polia'],
+   ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca Scott máquina'],
+   ['Legs','Leg press','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Panturrilha sentada']],
+  [['Push','Supino reto com halteres','Desenvolvimento com halteres sentado','Elevação lateral','Tríceps corda'],
+   ['Pull','Puxada frontal','Remada com halter apoiada','Crucifixo inverso máquina','Rosca martelo'],
+   ['Legs','Agachamento ao banco','Elevação pélvica','Mesa flexora','Cadeira extensora','Panturrilha em pé máquina']],
+  [['Push','Supino inclinado máquina','Desenvolvimento máquina','Elevação lateral na polia','Tríceps corda'],
+   ['Pull','Puxada neutra','Remada baixa na polia','Face pull na polia','Rosca na polia'],
+   ['Legs','Leg press','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Panturrilha sentada']]
+];
+// Os exercícios são contados apenas pelo foco principal. Os movimentos compostos vêm primeiro.
+movimento('Pullover na polia','Costas · Ombros posteriores','Segure a barra alta com os cotovelos levemente flexionados. Aproxime a barra das coxas sem embalar o tronco e retorne com controle.');
+movimento('Crucifixo inverso na polia','Ombros posteriores · Trapézio · Costas','Ajuste a polia com o instrutor. Incline o tronco a partir do quadril e abra os braços sem elevar os ombros.');
+movimento('Terra romeno com halteres','Posteriores de coxa · Glúteos','Ensaie sem carga com um instrutor. Leve o quadril para trás com os joelhos levemente flexionados e o tronco alinhado.');
 const pplPadrao = [
-  ['Push','Supino reto com halteres','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral','Tríceps na polia'],
-  ['Pull','Puxada frontal','Remada baixa na polia','Crucifixo inverso máquina','Rosca direta com halteres','Rosca martelo'],
-  ['Legs','Leg press','Elevação pélvica','Cadeira flexora','Cadeira extensora','Panturrilha em pé máquina']
+  ['Push','Supino reto com halteres','Supino inclinado máquina','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral','Tríceps na polia','Tríceps acima da cabeça na polia'],
+  ['Pull','Puxada frontal','Remada baixa na polia','Pullover na polia','Crucifixo inverso máquina','Face pull na polia','Rosca direta com halteres','Rosca martelo'],
+  ['Legs','Leg press','Terra romeno com halteres','Hack squat máquina','Elevação pélvica','Cadeira flexora','Cadeira extensora','Panturrilha em pé máquina','Panturrilha sentada']
 ];
 const pplAlternado = [
-  ['Push','Supino inclinado máquina','Desenvolvimento com halteres sentado','Crucifixo máquina','Elevação lateral','Tríceps corda'],
-  ['Pull','Puxada neutra','Remada sentada','Face pull na polia','Rosca inclinada com halteres','Rosca martelo na corda'],
-  ['Legs','Agachamento ao banco','Elevação pélvica máquina','Mesa flexora','Cadeira extensora','Panturrilha sentada']
+  ['Push','Supino inclinado máquina','Supino máquina','Desenvolvimento com halteres sentado','Crucifixo máquina','Elevação lateral','Tríceps corda','Tríceps acima da cabeça na polia'],
+  ['Pull','Puxada neutra','Remada sentada','Pullover na polia','Face pull na polia','Crucifixo inverso na polia','Rosca inclinada com halteres','Rosca martelo na corda'],
+  ['Legs','Agachamento ao banco','Terra romeno com halteres','Leg press','Elevação pélvica máquina','Mesa flexora','Cadeira extensora','Panturrilha sentada','Panturrilha em pé máquina']
 ];
 const modelosTreino = [
   {id:'ppl-completo',nome:'PPL alternado',descricao:'A cada volta, a próxima variação de cada ficha aparece automaticamente. Você também pode escolher 1 ou 2.',plan:pplPadrao},
   {id:'ppl-maquinas',nome:'PPL em aparelhos',descricao:'Uma sequência fixa, com apoio e movimentos guiados.',plan:[
-    ['Push','Supino máquina','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral máquina','Tríceps na polia'],
-    ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca Scott máquina'],
-    ['Legs','Leg press','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Panturrilha sentada']
+    ['Push','Supino máquina','Supino inclinado máquina','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral máquina','Tríceps na polia','Tríceps acima da cabeça na polia'],
+    ['Pull','Puxada frontal','Remada sentada','Pullover na polia','Crucifixo inverso máquina','Face pull na polia','Rosca Scott máquina','Rosca martelo na corda'],
+    ['Legs','Leg press','Hack squat máquina','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Abdução de quadril na polia','Panturrilha sentada','Panturrilha em pé máquina']
   ]},
   {id:'ppl-misto',nome:'PPL com halteres',descricao:'Combina halteres e aparelhos em três fichas fixas.',plan:[
-    ['Push','Supino reto com halteres','Desenvolvimento com halteres sentado','Elevação lateral','Tríceps corda'],
-    ['Pull','Puxada frontal','Remada com halter apoiada','Crucifixo inverso máquina','Rosca martelo'],
-    ['Legs','Agachamento ao banco','Elevação pélvica','Mesa flexora','Cadeira extensora','Panturrilha em pé máquina']
+    ['Push','Supino reto com halteres','Supino inclinado máquina','Desenvolvimento com halteres sentado','Crucifixo máquina','Elevação lateral','Tríceps corda','Tríceps acima da cabeça na polia'],
+    ['Pull','Puxada frontal','Remada com halter apoiada','Pullover na polia','Crucifixo inverso máquina','Face pull na polia','Rosca direta com halteres','Rosca martelo'],
+    ['Legs','Agachamento ao banco','Terra romeno com halteres','Leg press','Elevação pélvica','Mesa flexora','Cadeira extensora','Panturrilha em pé máquina','Panturrilha sentada']
   ]},
   {id:'ppl-polias',nome:'PPL com polias',descricao:'Combina cabos e aparelhos em três fichas fixas.',plan:[
-    ['Push','Supino inclinado máquina','Desenvolvimento máquina','Elevação lateral na polia','Tríceps corda'],
-    ['Pull','Puxada neutra','Remada baixa na polia','Face pull na polia','Rosca na polia'],
-    ['Legs','Leg press','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Panturrilha sentada']
+    ['Push','Supino inclinado máquina','Supino máquina','Desenvolvimento máquina','Crucifixo na polia','Elevação lateral na polia','Tríceps corda','Tríceps acima da cabeça na polia'],
+    ['Pull','Puxada neutra','Remada baixa na polia','Pullover na polia','Face pull na polia','Crucifixo inverso na polia','Rosca na polia','Rosca martelo na corda'],
+    ['Legs','Leg press','Hack squat máquina','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Abdução de quadril na polia','Panturrilha sentada','Panturrilha no leg press']
   ]},
   {id:'full',nome:'Corpo inteiro',descricao:'Três fichas de corpo inteiro para quem prefere esse formato.',plan:fichas,names:nomesFichas}
 ];
+const resumoPPL = ['3 peito · 2 ombros · 2 tríceps','3 costas · 2 deltoide posterior · 2 bíceps','3 quadríceps · 3 posteriores e glúteos · 2 panturrilha'];
 const nomesPPL = ['Peito, ombros e tríceps','Costas, bíceps e deltoide posterior','Pernas e glúteos'];
 const trocas = [
  ['Supino reto com halteres','Supino inclinado máquina','Supino máquina'],
@@ -114,14 +136,14 @@ const trocas = [
  ['Tríceps na polia','Tríceps corda','Tríceps com barra V na polia'],
  ['Puxada frontal','Puxada neutra'],
  ['Remada sentada','Remada baixa na polia','Remada com halter apoiada'],
- ['Crucifixo inverso máquina','Face pull na polia'],
+ ['Crucifixo inverso máquina','Face pull na polia','Crucifixo inverso na polia'],
  ['Rosca direta com halteres','Rosca inclinada com halteres','Rosca na polia','Rosca Scott máquina'],
  ['Rosca martelo','Rosca martelo na corda'],
  ['Leg press','Agachamento ao banco','Hack squat máquina'],
  ['Elevação pélvica','Elevação pélvica máquina'],
  ['Cadeira flexora','Mesa flexora'],
  ['Cadeira extensora','Extensora unilateral'],
- ['Panturrilha em pé máquina','Panturrilha sentada']
+ ['Panturrilha em pé máquina','Panturrilha sentada','Panturrilha no leg press']
 ];
 
 /* Atlas anatômico: regiões e ênfases, não isolamento. */
@@ -329,6 +351,12 @@ const guiasRyota = [
 
 // Preparação, movimento e ponto de atenção. As instruções ficam disponíveis sem internet.
 const tecnica = {
+ 'Tríceps acima da cabeça na polia':['Com orientação, ajuste a corda na polia alta. De costas para o aparelho, firme os pés e incline o tronco um pouco à frente.','Mantenha os braços ao lado da cabeça. Estenda os cotovelos com controle e volte lentamente.','Use resistência leve e amplitude confortável. Não arqueie a lombar.'],
+ 'Terra romeno com halteres':['Aprenda sem carga com o instrutor. Em pé, mantenha os joelhos levemente dobrados e os braços à frente das coxas.','Leve o quadril para trás com a coluna alinhada. Desça as mãos perto das pernas e pare antes de perder o alinhamento.','Empurre o chão para ficar de pé. Use halteres leves só depois de dominar o movimento.'],
+ 'Pullover na polia':['Com a barra na polia alta, recue um passo e incline um pouco o tronco pelo quadril.','Leve a barra em arco até perto das coxas. Retorne devagar, mantendo uma leve flexão nos cotovelos.','Mantenha o tronco firme e os ombros longe das orelhas.'],
+ 'Crucifixo inverso na polia':['Use polias baixas e resistência leve. Peça ao instrutor para ajustar as alças. Incline o tronco pelo quadril.','Abra os braços para os lados mantendo os cotovelos levemente dobrados. Faça a volta devagar.','Mantenha as costas alinhadas e evite encolher os ombros.'],
+ 'Abdução de quadril na polia':['Com ajuda do instrutor, ajuste a tornozeleira na polia baixa e segure um apoio firme.','Leve a perna para o lado sem girar o pé ou inclinar o tronco. Volte devagar e alterne os lados.','Movimente o quadril em uma amplitude confortável e mantenha a pelve estável.'],
+ 'Panturrilha no leg press':['Use somente um aparelho apropriado com ajuste supervisionado. Apoie o antepé com segurança na plataforma e mantenha os joelhos soltos.','Eleve e abaixe os calcanhares com controle, mantendo a frente dos pés em contato com o apoio.','Se não houver apoio seguro, use a panturrilha sentada ou em pé.'],
  'Supino reto com halteres':['Deite no banco com pés firmes e um halter leve em cada mão.','Aproxime os halteres da linha do peito e empurre para cima. Desça devagar.','Alinhe os punhos aos cotovelos. Mantenha os ombros apoiados.'],
  'Supino inclinado máquina':['Ajuste o banco para as alças ficarem na altura da parte alta do peito.','Empurre seguindo o trilho e volte até a posição confortável.','Mantenha os pés e as costas apoiados. Evite elevar os ombros.'],
  'Supino máquina':['Regule o banco com as alças à altura do peito.','Empurre à frente e retorne devagar, mantendo as costas apoiadas.','Mantenha os punhos retos e o pescoço relaxado.'],
