@@ -37,7 +37,7 @@ function videoLibrary(){
 }
 function drawVideoLibrary(){
  const items=colecao.filter(v=>(!videoFilter||videoFilter===v.group)&&fold([v.name,v.group,v.description].join(' ')).includes(fold(videoSearch)));
- $('video-results').innerHTML='<small>'+items.length+' vídeos disponíveis</small>'+items.map(v=>'<article class="panel"><div class="eyebrow">'+esc(v.group)+'</div><h3>'+esc(v.name)+'</h3><p>'+esc(v.description)+'</p><details><summary>Assistir demonstração</summary><video class="exercise-video" controls playsinline preload="none" loop src="'+esc(v.file)+'" aria-label="'+esc(v.name)+'"></video><p><small>'+esc(v.author)+' · '+esc(v.license)+' · '+(v.bytes/1048576).toFixed(1)+' MB '+esc(v.source||'')+'</small></p></details></article>').join('')+(items.length?'':'<p>Nenhum vídeo disponível para este filtro. A versão de desenvolvimento pode não conter os arquivos de mídia.</p>');
+ $('video-results').innerHTML='<small>'+items.length+' vídeos disponíveis</small>'+items.map(v=>'<article class="panel"><div class="eyebrow">'+esc(v.group)+'</div><h3>'+esc(v.name)+'</h3><p>'+esc(v.description)+'</p><details><summary>Assistir demonstração</summary><video class="exercise-video" controls playsinline preload="none" loop src="'+esc(v.file)+'" aria-label="'+esc(v.name)+'"></video><p><small>'+esc(v.author)+' · '+esc(v.license)+' · '+(v.bytes/1048576).toFixed(1)+' MB '+esc(v.source||'')+'</small></p><button type="button" class="textbutton" data-slow="1" aria-pressed="false">0,5× Lento</button></details></article>').join('')+(items.length?'':'<p>Nenhum vídeo disponível para este filtro. A versão de desenvolvimento pode não conter os arquivos de mídia.</p>');
 }
 function gymMap(name) {
   const groups=info(name).grupos;
@@ -73,7 +73,7 @@ document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-slow]');if(!btn)return;
  const v=btn.closest('details').querySelector('video');
  const slow=v.playbackRate===1;
- v.defaultPlaybackRate=v.playbackRate=slow?.5:1;
+ v.defaultPlaybackRate=v.playbackRate=slow ? 0.5 : 1;
  btn.setAttribute('aria-pressed',slow);
  btn.textContent=slow?'1× Normal':'0,5× Lento';
 });

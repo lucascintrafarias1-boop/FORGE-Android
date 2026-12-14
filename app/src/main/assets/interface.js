@@ -44,16 +44,16 @@ function go(target) {
     if(!confirm('Sair sem salvar a edição da sessão?'))return;
     editing=null;
   }
-  if(page==='Nutrição'&&$('meal-note'))mealDraft=currentMeal();
+  if(page==='Nutrição'&&$('meal-note')){const m=currentMeal();mealDraft=m.note||m.groups.length||editMeal>=0?m:null;}
   previous = page; page = target;
   if(target==='Treino'&&day>=state.plan.length)day=nextPlan();
-  if (target === 'Nutrição'&&!mealDraft) { foodDate=localDate();planDate=foodDate;editMeal=-1;foodTab='Diário'; }
+  if (target === 'Nutrição') { foodTab='Diário'; if(!mealDraft){foodDate=localDate();planDate=foodDate;editMeal=-1;} }
   if(target==='Montador'){ builderPlan=copy(state.plan); builderDay=0; builderSearch=''; builderGroup=''; }
   render(); window.scrollTo(0,0); $('view').focus({preventScroll:true});
 }
 function back() {
   if (page === 'Início') return false;
-  if(page==='Histórico'&&editing){editing=null;render();return true;}
+  if(page==='Histórico'&&editing){if(confirm('Descartar a edição da sessão?')){editing=null;render();}return true;}
   if(page==='Nutrição'&&foodTab!=='Diário'){foodTab='Diário';render();return true;}
   const target = ['Ajustes','Biblioteca','Rotina','Montador','Guias','Atlas','Vídeos'].includes(page) && tabs[previous] ? previous : 'Início';
   go(target); return true;
@@ -144,21 +144,23 @@ function render() {
 }
 function changePlan(plan) {
   if (same(plan,state.plan)) { toast('As fichas já estão atualizadas.'); return false; }
-  const draft = {};
+  const draft = {}, sessions = {};
   // Reassocie séries pelo movimento mesmo quando o usuário reordenar a ficha.
   plan.forEach((p,dayIndex)=>{
-    const old = state.draft[dayIndex], before = state.plan[dayIndex];
+    const old = state.draft[dayIndex], before = state.plan[dayIndex] && workoutPlan(dayIndex).map((n,j)=>j?old?.[j-1]?.swap||n:n);
     if (!old || !before) return;
     const match = {};
     const used = new Set();
     p.slice(1).forEach((name,i)=>{
       const from = before.slice(1).findIndex((n,index)=>n===name && !used.has(index));
-      if (from>=0) { used.add(from); if (old[from]) match[i] = old[from]; }
+      if (from>=0) { used.add(from); if (old[from]) {match[i] = {...old[from]};delete match[i].swap;} }
     });
-    if (Object.keys(match).length || (old.date && same(before,p))) { if (old.date) match.date=old.date; draft[dayIndex]=match; }
+    if (Object.keys(match).length || (old.date && same(before,p))) { if (old.date) match.date=old.date; draft[dayIndex]=match;
+      // A ordem da primeira variação é a base do editor.
+      sessions[dayIndex]={...state.sessions[dayIndex],variant:0}; }
   });
-  if ((Object.keys(state.draft).length||state.plan.some((p,i)=>hasSession(i))) && !confirm('Aplicar a mudança? Os rascunhos dos exercícios removidos serão descartados.')) return false;
-  state.plan=plan; state.draft=draft; state.sessions={}; day=nextPlan(); save(); render(); toast('Fichas atualizadas.'); return true;
+  if ((Object.keys(state.draft).length||state.plan.some((p,i)=>hasSession(i))) && !confirm('Aplicar a mudança? Só os rascunhos de movimentos mantidos na mesma ficha serão preservados.')) return false;
+  state.plan=plan; state.draft=draft; state.sessions=sessions; day=nextPlan(); save(); render(); toast('Fichas atualizadas.'); return true;
 }
 function backup() {
   const json=JSON.stringify(state);
@@ -194,6 +196,8 @@ function tick() {
     const old=lastDate; lastDate=localDate();
     if (page==='Início'||page==='Rotina') render();
     if (page==='Treino') { $('session-date').max=lastDate; if (!(state.draft[day]||{}).date) $('session-date').value=lastDate; }
+    if (page==='Evolução'&&$('weight-date')) $('weight-date').max=lastDate;
+    if (page==='Evolução'&&$('well-date')) $('well-date').max=lastDate;
     if (page==='Nutrição'&&$('food-date')) { $('food-date').max=lastDate; if (foodDate===old && editMeal<0 && !$('meal-note').value) { foodDate=lastDate; render(); } }
   }
 }

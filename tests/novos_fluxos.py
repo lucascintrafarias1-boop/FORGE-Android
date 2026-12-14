@@ -43,6 +43,7 @@ def exercise_flows(page, assets, base):
         video.evaluate("v=>v.play()")
         expect(video).to_have_js_property('paused',False)
         video.evaluate("v=>v.pause()")
+        print("Reprodução H.264 validada no Chrome.")
     click('#ex-3 .guide summary')
     click('#ex-0 .swap summary')
     click('[data-swap="0"][data-choice="Agachamento ao banco"]')
@@ -89,6 +90,7 @@ def exercise_flows(page, assets, base):
     click('[data-recipe="1"] summary')
     loc('[data-portions="1"]').select_option('2')
     assert '340' in loc('#ing-1').inner_text()
+    assert 'Cálcio' in loc('[data-recipe="1"] .recipe-guide').inner_text()
     click('[data-toplan="1"]');click('[data-tolist="1"]')
     click('[data-foodtab="Planejar"]');click('[data-act="weekShop"]')
     assert js("state.shopping.find(x=>x.title==='Aveia').qty") == 100
@@ -110,11 +112,13 @@ def exercise_flows(page, assets, base):
             click('[data-foodtab="'+tab+'"]')
             if tab=='Receitas':click('.recipe summary')
             assert js("document.documentElement.scrollWidth<=innerWidth"),(tab,width)
-    old=js("({...fresh(),version:8,plan:ppl82,logs:[{day:'Pull',date:localDate(),items:[{name:'Puxada frontal',kg:'4',r:'9',b:'8'}]}]})")
+    old=js("({...fresh(),version:8,name:'Restaurado 8.2',plan:ppl82,logs:[{day:'Pull',date:localDate(),items:[{name:'Puxada frontal',kg:'4',r:'9',b:'8'}]}]})")
     path=base/'backup-82.json'
     path.write_text(json.dumps(old))
     click('#settings')
     loc('#restore').set_input_files(str(path))
+    # A ficha padrão também pode estar na tela antes do FileReader terminar.
+    expect(loc('#name')).to_have_value('Restaurado 8.2')
     expect(loc('#plan-2')).to_have_value(js("pplPadrao[2].slice(1).join('\\n')"))
     assert js("same(state.plan,pplPadrao) && statsFor(state.logs[0].items).volume===68")
     assert js("same(normalize({version:8,plan:ppl82,draft:{2:{1:{r:'7'}}},logs:[]}).plan,ppl82)")

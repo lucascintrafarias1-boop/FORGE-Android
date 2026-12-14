@@ -73,7 +73,7 @@ function drawRecipes(){
   <div class="row-title"><label>Porções para preparar<select data-portions="${r.id}">${opts([1,2,3,4,5,6,7,8],1)}</select></label>
   <button class="textbutton" data-favorite-recipe="${esc(r.title)}" aria-pressed="${fav}">${fav?'Remover favorita':'Favoritar'}</button></div>
   <div id="ing-${r.id}">${ingredientsList(r,1)}</div>
-  <h3>Preparo</h3><p>${esc(r.steps)}</p><small>${esc(r.groups.join(' · '))}</small>
+  <h3>Preparo</h3><p>${esc(r.steps)}</p><small>${esc(r.groups.join(' · '))}</small>${recipeGuide(r)}
   <div class="two"><label>Data<input type="date" id="recipe-date-${r.id}" value="${planDate}"></label><label>Refeição<select id="recipe-type-${r.id}">${mealOptions(refeicoes.includes(r.category)?refeicoes.indexOf(r.category):2)}</select></label></div>
   <button class="primary wide" data-todiary="${r.id}">Usar no diário</button><div class="segments compact"><button data-toplan="${r.id}">Planejar</button><button data-tolist="${r.id}">+ Compras</button></div></details>`;
  }).join('')+(matches.length?'':'<p>Experimente outro termo ou remova um filtro.</p>');

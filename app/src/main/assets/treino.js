@@ -61,7 +61,7 @@ function exerciseCard(i){
    <small class="target">${esc(gear)} ${gear?'·':''} ${m.unidade==='s'?'Tempo confortável':'1–2 séries de 8–12 '+unit}</small>
    <div class="how">${demonstration(name)}
    ${alternatives.length?`<details class="swap"><summary>${icon('swap')}Trocar</summary>${alternatives.map(n=>`<button class="secondary" data-swap="${i}" data-choice="${esc(n)}">${esc(n)}</button>`).join('')}<p>Só para esta sessão. A ficha original fica salva.</p></details>`:''}</div>
-   ${last?`<div class="last"><small>Última vez · ${dateLabel(last.date)}</small><p>${esc(summarySets(last.x))}</p><button class="textbutton" data-repeatload="${i}">Usar cargas anteriores</button></div>`:''}
+   ${last?`<div class="last"><small>Última vez · ${dateLabel(last.date)}</small><p>${esc(summarySets(last.x))}</p>${populated(last.x).some(v=>present(v.kg))?`<button class="textbutton" data-repeatload="${i}">Usar cargas anteriores</button>`:''}</div>`:''}
    <div id="sets-${i}">${seriesFields(i,x,unit)}</div>
    <details ${x.note?'open':''}><summary>Anotação</summary><input data-item="${i}" data-key="note" aria-label="Observação de ${esc(name)}" placeholder="Ajuste do banco, execução…" value="${esc(x.note)}"></details>
  </article>`;

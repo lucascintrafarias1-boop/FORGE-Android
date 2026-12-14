@@ -48,3 +48,19 @@ const refFood=[
  ['Alergias e segurança','Confira ingredientes, rótulos e contato cruzado. Os filtros de preferência não atestam ausência de alérgenos. Lave mãos e utensílios, higienize frutas e hortaliças, separe carnes cruas e cozinhe bem ovos, aves, carnes e peixes. Refrigere sobras prontamente.'],
  ['Como usar as quantidades','Ajuste ingredientes e porções conforme a fome, o que tiver em casa e quantas pessoas vão comer. As receitas são exemplos de preparo. Para um plano individual, converse com nutricionista.']
 ];
+
+// Relaciona alimentos a fontes comuns de nutrientes, sem estimar ingestão ou prescrever metas.
+const nutritionSources=[
+  ['Carboidratos','arroz pao integral milho aveia goma mandioca batata massa granola torrada salsa banana'],
+  ['Proteínas','feijao preto fradinho ervilha lentilha grao tofu ovo frango peixe carne atum leite iog ricota branco queijo'],
+  ['Fibras','aveia integral lentilha grao feijao preto fradinho ervilha couve brocolis cenoura legumes fruta mamao pera maca banana abacate abobora espinafre morango'],
+  ['Gorduras insaturadas','azeite abacate pasta'],
+  ['Cálcio','leite iog ricota branco queijo couve'],
+  ['Ferro','carne feijao preto fradinho grao lentilha espinafre'],
+  ['Vitamina C','limao morango mamao brocolis couve tomate']
+].map(([nutrient,ids])=>[nutrient,ids.split(' ').map(id=>grocery[id][0])]);
+function recipeGuide(r){
+ const foods=r.ingredients.map(x=>x.title);
+ const list=nutritionSources.map(([nutrient,options])=>[nutrient,foods.filter(f=>options.includes(f))]).filter(([,found])=>found.length);
+ return `<div class="recipe-guide"><div class="eyebrow">Nutrientes nos ingredientes</div>${list.map(([n,items])=>`<p><b>${esc(n)}</b> · ${esc(items.join(', '))}</p>`).join('')}<small>Exemplos de fontes. A composição varia com a receita e o preparo.</small></div>`;
+}

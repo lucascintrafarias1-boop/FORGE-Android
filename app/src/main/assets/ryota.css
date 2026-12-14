@@ -78,3 +78,4 @@ details summary{font-size:.88rem;overflow-wrap:anywhere}.training summary{font-s
 }
 @media(min-width:600px){.hero{min-height:290px}.hero-body{padding:30px}.hero p{max-width:32ch}.quick-grid .linkrow>svg{display:block}.today-grid button,.stats>div{padding:17px}.food-tabs button,.segments button{font-size:.93rem}.panel,.exercise{padding:22px}}
 
+.recipe-guide{margin:15px 0;padding:13px;background:#20291e;border-radius:13px}.recipe-guide p{font-size:.83rem}.recipe-guide b{color:#f4f7f4}
