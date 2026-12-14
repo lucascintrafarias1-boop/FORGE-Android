@@ -70,32 +70,59 @@ movimento('Elevação lateral na polia', 'Ombros', 'Ajuste a polia com o instrut
 movimento('Remada baixa na polia', 'Costas · Trapézio · Bíceps · Antebraços', 'Com pés apoiados, mantenha o tronco estável e aproxime os cotovelos do corpo.');
 movimento('Rosca na polia', 'Bíceps · Antebraços', 'Mantenha os cotovelos próximos ao tronco e controle o retorno.');
 movimento('Cadeira abdutora', 'Abdutores · Glúteos', 'Regule o assento e abra as pernas dentro de uma amplitude confortável, sem impulso.');
-const pplPadrao = [
+const ppl82 = [
   ['Push','Supino inclinado máquina','Supino máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia','Tríceps acima da cabeça na polia'],
   ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca direta com halteres','Rosca martelo','Bird dog'],
   ['Legs','Leg press','Cadeira flexora','Elevação pélvica máquina','Panturrilha em pé máquina','Cadeira abdutora','Dead bug']
 ];
-const modelosTreino = [
-  {id:'ppl-completo',nome:'PPL completo · Academia',descricao:'Modelo padrão: empurrar, puxar e pernas, com opções de substituição para as regiões musculares.',plan:pplPadrao},
-  {id:'full',nome:'Corpo inteiro · Academia',descricao:'As três fichas originais de força, controle e equilíbrio na academia.',plan:fichas,names:nomesFichas},
-  {id:'ppl-maquinas',nome:'PPL · Máquinas',descricao:'Academia: movimentos guiados e apoio para aprender a técnica.',plan:[
-    ['Push','Supino máquina','Supino inclinado máquina','Desenvolvimento máquina','Elevação lateral','Tríceps na polia'],
-    ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca martelo','Bird dog'],
-    ['Legs','Leg press','Mesa flexora','Elevação pélvica','Panturrilha sentada','Dead bug','Cadeira abdutora']
-  ]},
-  {id:'ppl-misto',nome:'PPL · Máquinas e halteres',descricao:'Academia: combina aparelhos, bancos e halteres.',plan:[
-    ['Push','Supino inclinado máquina','Supino reto com halteres','Elevação lateral','Tríceps corda','Desenvolvimento com halteres sentado'],
-    ['Pull','Puxada neutra','Remada com halter apoiada','Crucifixo inverso máquina','Rosca direta com halteres','Bird dog'],
-    ['Legs','Agachamento ao banco','Cadeira flexora','Subida no degrau','Panturrilha em pé máquina','Prancha lateral com joelhos apoiados']
-  ]},
-  {id:'ppl-polias',nome:'PPL · Polias e aparelhos',descricao:'Academia: exercícios em cabos, aparelhos e banco de apoio.',plan:[
-    ['Push','Crucifixo máquina','Supino inclinado máquina','Elevação lateral na polia','Tríceps corda','Desenvolvimento máquina'],
-    ['Pull','Puxada neutra','Remada baixa na polia','Crucifixo inverso máquina','Rosca na polia','Bird dog'],
-    ['Legs','Leg press','Cadeira flexora','Cadeira abdutora','Panturrilha em pé máquina','Prancha']
-  ]}
+// Cada posição é um padrão de movimento. Uma alternativa substitui o exercício da vez.
+const pplPadrao = [
+  ['Push','Supino reto com halteres','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral','Tríceps na polia'],
+  ['Pull','Puxada frontal','Remada baixa na polia','Crucifixo inverso máquina','Rosca direta com halteres','Rosca martelo'],
+  ['Legs','Leg press','Elevação pélvica','Cadeira flexora','Cadeira extensora','Panturrilha em pé máquina']
 ];
-const nomesPPL = ['Peito, ombros e tríceps','Costas, bíceps e estabilização','Pernas, glúteos e core'];
-
+const pplAlternado = [
+  ['Push','Supino inclinado máquina','Desenvolvimento com halteres sentado','Crucifixo máquina','Elevação lateral','Tríceps corda'],
+  ['Pull','Puxada neutra','Remada sentada','Face pull na polia','Rosca inclinada com halteres','Rosca martelo na corda'],
+  ['Legs','Agachamento ao banco','Elevação pélvica máquina','Mesa flexora','Cadeira extensora','Panturrilha sentada']
+];
+const modelosTreino = [
+  {id:'ppl-completo',nome:'PPL alternado',descricao:'A cada volta, a próxima variação de cada ficha aparece automaticamente. Você também pode escolher 1 ou 2.',plan:pplPadrao},
+  {id:'ppl-maquinas',nome:'PPL em aparelhos',descricao:'Uma sequência fixa, com apoio e movimentos guiados.',plan:[
+    ['Push','Supino máquina','Desenvolvimento máquina','Crucifixo máquina','Elevação lateral máquina','Tríceps na polia'],
+    ['Pull','Puxada frontal','Remada sentada','Crucifixo inverso máquina','Rosca Scott máquina'],
+    ['Legs','Leg press','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Panturrilha sentada']
+  ]},
+  {id:'ppl-misto',nome:'PPL com halteres',descricao:'Combina halteres e aparelhos em três fichas fixas.',plan:[
+    ['Push','Supino reto com halteres','Desenvolvimento com halteres sentado','Elevação lateral','Tríceps corda'],
+    ['Pull','Puxada frontal','Remada com halter apoiada','Crucifixo inverso máquina','Rosca martelo'],
+    ['Legs','Agachamento ao banco','Elevação pélvica','Mesa flexora','Cadeira extensora','Panturrilha em pé máquina']
+  ]},
+  {id:'ppl-polias',nome:'PPL com polias',descricao:'Combina cabos e aparelhos em três fichas fixas.',plan:[
+    ['Push','Supino inclinado máquina','Desenvolvimento máquina','Elevação lateral na polia','Tríceps corda'],
+    ['Pull','Puxada neutra','Remada baixa na polia','Face pull na polia','Rosca na polia'],
+    ['Legs','Leg press','Elevação pélvica máquina','Cadeira flexora','Cadeira extensora','Panturrilha sentada']
+  ]},
+  {id:'full',nome:'Corpo inteiro',descricao:'Três fichas de corpo inteiro para quem prefere esse formato.',plan:fichas,names:nomesFichas}
+];
+const nomesPPL = ['Peito, ombros e tríceps','Costas, bíceps e deltoide posterior','Pernas e glúteos'];
+const trocas = [
+ ['Supino reto com halteres','Supino inclinado máquina','Supino máquina'],
+ ['Desenvolvimento máquina','Desenvolvimento com halteres sentado'],
+ ['Crucifixo máquina','Crucifixo na polia'],
+ ['Elevação lateral','Elevação lateral máquina','Elevação lateral na polia'],
+ ['Tríceps na polia','Tríceps corda','Tríceps com barra V na polia'],
+ ['Puxada frontal','Puxada neutra'],
+ ['Remada sentada','Remada baixa na polia','Remada com halter apoiada'],
+ ['Crucifixo inverso máquina','Face pull na polia'],
+ ['Rosca direta com halteres','Rosca inclinada com halteres','Rosca na polia','Rosca Scott máquina'],
+ ['Rosca martelo','Rosca martelo na corda'],
+ ['Leg press','Agachamento ao banco','Hack squat máquina'],
+ ['Elevação pélvica','Elevação pélvica máquina'],
+ ['Cadeira flexora','Mesa flexora'],
+ ['Cadeira extensora','Extensora unilateral'],
+ ['Panturrilha em pé máquina','Panturrilha sentada']
+];
 
 /* Atlas anatômico: regiões e ênfases, não isolamento. */
 const atlas = {
@@ -299,3 +326,40 @@ const guiasRyota = [
  ['Aplicativo','Dados offline','Os registros ficam no armazenamento local. Use Ajustes para exportar um backup antes de trocar de aparelho ou desinstalar.'],
  ['Aplicativo','Monte e revise sua ficha','Use a biblioteca para escolher movimentos, dê nome às fichas e salve uma cópia. Revise com um instrutor antes de aplicar.']
 ];
+
+// Preparação, movimento e ponto de atenção. As instruções ficam disponíveis sem internet.
+const tecnica = {
+ 'Supino reto com halteres':['Deite no banco com pés firmes e um halter leve em cada mão.','Aproxime os halteres da linha do peito e empurre para cima. Desça devagar.','Alinhe os punhos aos cotovelos. Mantenha os ombros apoiados.'],
+ 'Supino inclinado máquina':['Ajuste o banco para as alças ficarem na altura da parte alta do peito.','Empurre seguindo o trilho e volte até a posição confortável.','Mantenha os pés e as costas apoiados. Evite elevar os ombros.'],
+ 'Supino máquina':['Regule o banco com as alças à altura do peito.','Empurre à frente e retorne devagar, mantendo as costas apoiadas.','Mantenha os punhos retos e o pescoço relaxado.'],
+ 'Desenvolvimento máquina':['Ajuste o banco e deixe as alças perto dos ombros. Apoie as costas.','Empurre para cima e retorne devagar até a altura confortável.','Evite empinar a lombar para terminar a repetição.'],
+ 'Desenvolvimento com halteres sentado':['Sente com encosto, pés apoiados e halteres na linha dos ombros.','Suba os halteres com controle e desça devagar pelo mesmo caminho.','Deixe os cotovelos um pouco à frente do tronco e os punhos alinhados.'],
+ 'Crucifixo máquina':['Apoie as costas. Ajuste a abertura e as alças na linha do peito.','Faça um arco para aproximar as mãos e volte devagar.','Mantenha a pequena flexão dos cotovelos. Evite abrir além do confortável.'],
+ 'Crucifixo na polia':['Ajuste as polias à altura do peito. Dê um passo curto à frente.','Aproxime as mãos em arco e controle a volta.','Mantenha os cotovelos levemente dobrados e o tronco estável.'],
+ 'Elevação lateral':['Em pé, mantenha os halteres ao lado do corpo e os cotovelos levemente dobrados.','Abra os braços até perto da linha dos ombros e desça com controle.','Relaxe o pescoço e mantenha o tronco parado.'],
+ 'Tríceps na polia':['Fique de frente para a polia alta. Segure a barra com os cotovelos perto das costelas.','Estenda os cotovelos empurrando a barra para baixo. Volte devagar.','Mova os antebraços e evite balançar o tronco.'],
+ 'Tríceps corda':['Segure as pontas da corda da polia alta com as palmas voltadas entre si.','Estenda os cotovelos e afaste levemente as pontas ao descer. Controle a volta.','Mantenha os cotovelos junto ao tronco e os punhos neutros.'],
+ 'Puxada frontal':['Sente com coxas sob o apoio. Segure a barra um pouco além da largura dos ombros.','Traga os cotovelos para baixo e a barra à frente do peito. Suba com controle.','Mantenha o tronco estável e a barra à frente da cabeça.'],
+ 'Puxada neutra':['Prenda o puxador neutro com ajuda do instrutor. Apoie as coxas e deixe as palmas frente a frente.','Puxe os cotovelos para baixo e aproxime a alça da parte alta do peito. Retorne devagar.','Evite usar o balanço do tronco para puxar.'],
+ 'Remada baixa na polia':['Sente com pés firmes e os joelhos soltos. Segure a alça com os braços estendidos.','Puxe a alça em direção ao abdômen e retorne com controle.','Mantenha o tronco firme e os ombros longe das orelhas.'],
+ 'Remada sentada':['Regule o banco da máquina. Apoie o peito no encosto e segure as alças.','Leve os cotovelos para trás, aproxime as mãos do tronco e retorne devagar.','Não tire o peito do apoio para ganhar impulso.'],
+ 'Crucifixo inverso máquina':['Sente de frente para o apoio com as alças na altura dos ombros.','Abra os braços em arco e retorne lentamente, com cotovelos levemente dobrados.','Mantenha o peito no encosto e o pescoço relaxado.'],
+ 'Face pull na polia':['Use a corda na altura do rosto. Afaste-se até sentir uma tensão leve.','Traga as pontas em direção às laterais do rosto, abrindo os cotovelos. Volte devagar.','Mantenha os pés estáveis e evite inclinar a lombar.'],
+ 'Rosca direta com halteres':['Fique em pé com os halteres ao lado do corpo e as palmas para a frente.','Dobre os cotovelos, aproximando as mãos dos ombros. Desça devagar.','Mantenha os braços perto das costelas e os punhos alinhados.'],
+ 'Rosca martelo':['Segure os halteres com as palmas voltadas para o corpo.','Dobre e estenda os cotovelos, mantendo os polegares voltados para cima na subida.','Mantenha o tronco firme e evite girar os punhos.'],
+ 'Rosca inclinada com halteres':['Sente em um banco inclinado com as costas apoiadas e os braços relaxados ao lado.','Dobre os cotovelos com as palmas voltadas para cima e retorne devagar.','Use amplitude confortável para os ombros e não tome impulso.'],
+ 'Rosca martelo na corda':['Use uma corda na polia baixa. Segure uma ponta em cada mão com as palmas frente a frente.','Dobre os cotovelos e aproxime as mãos dos ombros. Controle a descida.','Deixe os cotovelos junto ao corpo e evite balançar.'],
+ 'Leg press':['Regule o encosto com o instrutor. Apoie costas e quadril e coloque os pés inteiros na plataforma.','Flexione os joelhos até onde o quadril fique apoiado. Empurre a plataforma de forma controlada.','Acompanhe a direção dos pés com os joelhos e evite travá-los no fim.'],
+ 'Agachamento ao banco':['Escolha um banco firme atrás de você. Comece sem carga, com os pés bem apoiados.','Leve o quadril para trás e dobre os joelhos até tocar levemente o banco. Empurre o chão e suba.','Mantenha os calcanhares apoiados e os joelhos na direção dos pés.'],
+ 'Elevação pélvica':['Deite no colchonete com joelhos dobrados, pés no chão e braços ao lado do corpo.','Empurre o chão com os pés. Eleve o quadril até alinhar joelhos, quadril e ombros. Desça devagar.','Pare quando o tronco estiver alinhado. Evite arquear a lombar.'],
+ 'Elevação pélvica máquina':['Peça ajuda para regular o apoio nas costas, a almofada no quadril e a plataforma dos pés.','Pressione a plataforma com os pés e eleve o quadril até alinhar o tronco às coxas. Volte devagar.','Mantenha o abdômen firme. Evite estender a lombar no alto.'],
+ 'Cadeira flexora':['Alinhe o joelho ao eixo, prenda as coxas e ajuste o rolo atrás da parte inferior da perna.','Dobre os joelhos, levando os calcanhares para baixo e para trás. Volte sem soltar o peso.','Mantenha o quadril no assento e as costas no encosto.'],
+ 'Mesa flexora':['Deite de barriga para baixo com joelhos alinhados ao eixo e o rolo acima dos calcanhares.','Dobre os joelhos levando os calcanhares em direção ao quadril. Desça devagar.','Mantenha o quadril apoiado e evite arquear as costas.'],
+ 'Cadeira extensora':['Alinhe os joelhos ao eixo da máquina. Ajuste o rolo na frente da canela, acima do tornozelo.','Estenda os joelhos para elevar o rolo e faça a descida com controle.','Mantenha as costas no encosto e evite dar um tranco no alto.'],
+ 'Panturrilha em pé máquina':['Regule os apoios dos ombros com o instrutor. Apoie a frente dos pés na base e segure as alças.','Eleve os calcanhares, faça uma breve pausa e desça devagar.','Mantenha os joelhos soltos, sem quicar na parte baixa.'],
+ 'Panturrilha sentada':['Sente com a frente dos pés na plataforma e o apoio sobre as coxas, perto dos joelhos.','Eleve os calcanhares e abaixe lentamente dentro da amplitude confortável.','Evite balançar o corpo. Mantenha a frente dos pés apoiada.'],
+ 'Hack squat máquina':['Ajuste a máquina com o instrutor. Apoie costas e ombros e mantenha os pés firmes.','Flexione os joelhos e o quadril até uma altura confortável. Empurre a plataforma para subir.','Mantenha o quadril no encosto e os joelhos alinhados aos pés.'],
+ 'Rosca Scott máquina':['Ajuste o assento para apoiar os braços na almofada. Segure as alças.','Flexione os cotovelos, aproxime as mãos dos ombros e retorne devagar.','Evite esticar os cotovelos à força na volta.']
+};
+for (const [nome,passos] of Object.entries(tecnica)) movimentos[nome].dica=passos.join(' ');
+for (const n of ['Extensora unilateral','Flexora unilateral máquina','Flexora em pé máquina','Remada com halter apoiada','Puxada unilateral na polia','Tríceps unilateral na polia','Crucifixo unilateral na polia','Abdução de quadril na polia','Extensão de quadril na polia']) movimentos[n].porLado=true;

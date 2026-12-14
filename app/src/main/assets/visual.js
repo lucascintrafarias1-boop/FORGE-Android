@@ -1,3 +1,4 @@
+const colecao = [...videosRyota,...aulas];
 /* Mapa didático original, esquemático: não representa um ideal corporal. */
 const regioesVisuais = [
  ['Peito','front',[[80,67,17,11],[120,67,17,11]]],
@@ -32,13 +33,47 @@ function visualAtlas(){
 }
 function videoLibrary(){
  return heading('Videoteca offline','Demonstrações em aparelhos de academia, com créditos e controles de reprodução.')+
- '<article class="panel"><h2>Acervo multimídia</h2><p>'+videosRyota.length+' clipes integrados · '+(videosRyota.reduce((sum,v)=>sum+v.bytes,0)/1000000).toFixed(1)+' MB de vídeos.</p><p>Organize também até 2 GB de arquivos de vídeo próprios, selecionados no aparelho. Os arquivos permanecem no local de origem; a reprodução usa um player do Android.</p><button class="secondary" data-act="personalVideos">Meus vídeos · até 2 GB</button></article><article class="panel"><p>Consulte os vídeos com seu instrutor. Eles são demonstrações gerais, não uma prescrição individual. Os clipes da biblioteca atual não têm áudio.</p><label>Pesquisar vídeo<input id="video-search" value="'+esc(videoSearch)+'" placeholder="Ex.: remada, perna, aparelho"></label><label>Grupo<select id="video-group"><option value="">Todos</option>'+['Push','Pull','Legs','Core'].map(g=>'<option'+(g===videoFilter?' selected':'')+'>'+g+'</option>').join('')+'</select></label></article><div id="video-results"></div>'+link('Atlas','Atlas visual','book');
+ '<article class="panel"><h2>Acervo multimídia</h2><p>'+colecao.length+' clipes integrados · '+(colecao.reduce((sum,v)=>sum+v.bytes,0)/1000000).toFixed(1)+' MB de vídeos.</p><p>Organize também até 2 GB de arquivos de vídeo próprios, selecionados no aparelho. Os arquivos permanecem no local de origem; a reprodução usa um player do Android.</p><button class="secondary" data-act="personalVideos">Meus vídeos · até 2 GB</button></article><article class="panel"><p>Consulte os vídeos com seu instrutor. Eles são demonstrações gerais, não uma prescrição individual. Os clipes da biblioteca atual não têm áudio.</p><label>Pesquisar vídeo<input id="video-search" value="'+esc(videoSearch)+'" placeholder="Ex.: remada, perna, aparelho"></label><label>Grupo<select id="video-group"><option value="">Todos</option>'+['Push','Pull','Legs','Core'].map(g=>'<option'+(g===videoFilter?' selected':'')+'>'+g+'</option>').join('')+'</select></label></article><div id="video-results"></div>'+link('Atlas','Atlas visual','book');
 }
 function drawVideoLibrary(){
- const items=videosRyota.filter(v=>(!videoFilter||videoFilter===v.group)&&fold([v.name,v.group,v.description].join(' ')).includes(fold(videoSearch)));
- $('video-results').innerHTML='<small>'+items.length+' vídeos disponíveis</small>'+items.map(v=>'<article class="panel"><div class="eyebrow">'+esc(v.group)+'</div><h3>'+esc(v.name)+'</h3><p>'+esc(v.description)+'</p><details><summary>Assistir demonstração</summary><video class="exercise-video" controls playsinline preload="none" src="'+esc(v.file)+'" aria-label="'+esc(v.name)+'"></video><p><small>'+esc(v.author)+' · '+esc(v.license)+' · '+(v.bytes/1048576).toFixed(1)+' MB. Fonte: '+esc(v.source)+'</small></p></details></article>').join('')+(items.length?'':'<p>Nenhum vídeo disponível para este filtro. A versão de desenvolvimento pode não conter os arquivos de mídia.</p>');
+ const items=colecao.filter(v=>(!videoFilter||videoFilter===v.group)&&fold([v.name,v.group,v.description].join(' ')).includes(fold(videoSearch)));
+ $('video-results').innerHTML='<small>'+items.length+' vídeos disponíveis</small>'+items.map(v=>'<article class="panel"><div class="eyebrow">'+esc(v.group)+'</div><h3>'+esc(v.name)+'</h3><p>'+esc(v.description)+'</p><details><summary>Assistir demonstração</summary><video class="exercise-video" controls playsinline preload="none" loop src="'+esc(v.file)+'" aria-label="'+esc(v.name)+'"></video><p><small>'+esc(v.author)+' · '+esc(v.license)+' · '+(v.bytes/1048576).toFixed(1)+' MB '+esc(v.source||'')+'</small></p></details></article>').join('')+(items.length?'':'<p>Nenhum vídeo disponível para este filtro. A versão de desenvolvimento pode não conter os arquivos de mídia.</p>');
 }
-function movementVideo(name){
- const v=videosRyota.find(x=>x.name===name);
- return v?'<details><summary>Vídeo demonstrativo</summary><video class="exercise-video" controls playsinline preload="none" src="'+esc(v.file)+'" aria-label="'+esc(v.name)+'"></video><p><small>'+esc(v.author)+' · '+esc(v.license)+' · '+esc(v.audio||'')+'.</small></p></details>':'';
+function gymMap(name) {
+  const groups=info(name).grupos;
+  const visuals=regioesVisuais.filter(([g])=>groups.includes(g));
+  if(!visuals.length)return '';
+  const maps=['front','back'].map(side=>{
+    const muscle=visuals.filter(v=>v[1]===side);
+    if(!muscle.length)return '';
+    return '<svg viewBox="0 0 200 248" role="img" aria-label="'+(side==='front'?'Frente':'Costas')+'"><use href="#figure"></use>'+
+      muscle.map(([g,_,ellipses])=>ellipses.map(([x,y,a,b])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" class="map-zone '+(g===groups[0]?'selected':'')+'"></ellipse>').join('')).join('')+'</svg>';
+  }).join('');
+  return '<div class="maps">'+maps+'<div><div class="eyebrow">Foco muscular</div><b>'+esc(groups[0])+'</b><small>'+esc(groups.slice(1).join(' · '))+'</small></div></div>';
 }
+function demonstration(name){
+ const v=colecao.find(x=>x.name===name),m=info(name);
+ const steps=tecnica[name]||[m.dica];
+ return '<details class="guide"><summary>'+icon(v?'play':'book')+'Como fazer'+(v?' · Vídeo':'')+'</summary>'+
+  (v?'<video class="exercise-video" loop controls playsinline preload="none" src="'+esc(v.file)+'" aria-label="Demonstração de '+esc(name)+'"></video><div class="row-title"><small>'+esc(v.author)+' · '+(v.file.startsWith('aulas/')?'Animação':'CC0')+'</small><button type="button" class="textbutton" data-slow="1" aria-pressed="false">0,5× Lento</button></div>':'')+
+  gymMap(name)+'<ol>'+steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+
+  (m.enfase?'<p class="hint">'+esc(m.enfase)+'</p>':'')+
+  (!v?'<p class="hint">Sem vídeo específico no acervo. Peça uma demonstração ao instrutor.</p>':'')+'</details>';
+}
+document.addEventListener('toggle',e=>{
+  const el=e.target;
+  if(!el.matches('details'))return;
+  const v=el.querySelector('video');
+  if(v){if(!el.open)v.pause();else if(!v.readyState)v.preload='auto';}
+},true);
+document.addEventListener('play',e=>{
+  if(e.target.tagName==='VIDEO')document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause();});
+},true);
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-slow]');if(!btn)return;
+ const v=btn.closest('details').querySelector('video');
+ const slow=v.playbackRate===1;
+ v.defaultPlaybackRate=v.playbackRate=slow?.5:1;
+ btn.setAttribute('aria-pressed',slow);
+ btn.textContent=slow?'1× Normal':'0,5× Lento';
+});

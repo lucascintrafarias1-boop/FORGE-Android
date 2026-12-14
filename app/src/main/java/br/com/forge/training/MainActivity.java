@@ -31,6 +31,8 @@ public class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/index.html";
     private static final int BACKGROUND = Color.rgb(16, 18, 15);
     private WebView web;
+    private View fullScreenVideo;
+    private WebChromeClient.CustomViewCallback fullScreenCallback;
     private ValueCallback<Uri[]> picker;
     private java.io.File backupFile() { return new java.io.File(getCacheDir(), "pending-ryota-backup.json"); }
 
@@ -65,6 +67,14 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onShowCustomView(View view, CustomViewCallback callback) {
+                if (fullScreenVideo != null) { callback.onCustomViewHidden(); return; }
+                fullScreenVideo = view;
+                fullScreenCallback = callback;
+                frame.addView(view, new FrameLayout.LayoutParams(-1, -1));
+                web.setVisibility(View.INVISIBLE);
+            }
+            @Override public void onHideCustomView() { closeFullScreen(); }
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = callback;
@@ -132,7 +142,7 @@ public class MainActivity extends Activity {
                     out.write(data.getBytes(StandardCharsets.UTF_8));
                 } catch (IOException e) { message("Não foi possível preparar o backup."); return; }
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, "ryota-workout-backup.json");
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, "ryota-workout-9-backup.json");
                 try { startActivityForResult(intent, EXPORT); }
                 catch (ActivityNotFoundException e) { backupFile().delete(); message("Seletor de arquivos indisponível."); }
             });
@@ -166,7 +176,18 @@ public class MainActivity extends Activity {
             finally { backupFile().delete(); }
         }
     }
+    private void closeFullScreen() {
+        if (fullScreenVideo == null) return;
+        FrameLayout frame = (FrameLayout)web.getParent();
+        frame.removeView(fullScreenVideo);
+        fullScreenVideo = null;
+        web.setVisibility(View.VISIBLE);
+        WebChromeClient.CustomViewCallback callback = fullScreenCallback;
+        fullScreenCallback = null;
+        if (callback != null) callback.onCustomViewHidden();
+    }
     @Override public void onBackPressed() {
+        if (fullScreenVideo != null) { closeFullScreen(); return; }
         web.evaluateJavascript("typeof ryotaBack === 'function' && ryotaBack()", handled -> {
             if (!"true".equals(handled)) super.onBackPressed();
         });

@@ -10,7 +10,7 @@ function dateOK(key) {
   return typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && localDate(new Date(key + 'T12:00:00')) === key;
 }
 function fresh() {
-  return { version:8, name:'', notes:'', plan:copy(pplPadrao), customPlan:null, savedPlans:[], favoriteExercises:[], favoriteRecipes:[], logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0 };
+  return { version:9, name:'', notes:'', plan:copy(pplPadrao), customPlan:null, savedPlans:[], favoriteExercises:[], favoriteRecipes:[], logs:[], draft:{}, routine:{}, meals:{}, timerEnd:0, sessions:{}, hydration:{}, weights:{}, wellness:{}, planner:{}, shopping:[] };
 }
 function normalize(raw, legacy) {
   if (!object(raw) || !Array.isArray(raw.plan) || !raw.plan.length ||
@@ -46,6 +46,8 @@ function normalize(raw, legacy) {
   }
   s.timerEnd = Number.isFinite(raw.timerEnd) ? raw.timerEnd : 0;
   if ((legacy && anteriores.some(plan => same(plan,s.plan)) || Number(raw.version||0)<8 && same(s.plan,fichas)) && !Object.keys(s.draft).length) s.plan = copy(pplPadrao);
+  validateAdditions(s,raw);
+  if (Number(raw.version||0)<9 && same(s.plan,ppl82) && !Object.keys(s.draft).length) s.plan=copy(pplPadrao);
   return s;
 }
 let recovery = false;
@@ -77,8 +79,12 @@ function planName(i) {
   if (model) return (model.names || nomesPPL)[i];
   return fichas[i] && same(state.plan[i],fichas[i]) ? nomesFichas[i] : 'Ficha personalizada';
 }
+function hasSession(i) {
+  const meta=state.sessions[i]||{};
+  return !!(meta.started||meta.elapsed||meta.note||meta.feeling||state.draft[i]&&Object.keys(state.draft[i]).length);
+}
 function nextPlan() {
-  const paused = state.plan.findIndex((p,i) => state.draft[i] && Object.keys(state.draft[i]).length);
+  const paused = state.plan.findIndex((p,i) => hasSession(i));
   if (paused >= 0) return paused;
   const latest = state.logs.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
   const i = latest ? state.plan.findIndex(p => p[0] === latest.day) : -1;
